@@ -16,7 +16,7 @@ const classLabel = code => /^[ACESGV]$/.test(code) ? code + ' 클래스' : code;
 const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) === brand).map(classOf)))
   .sort((a,b) => (classOrder.includes(a) ? classOrder.indexOf(a) : 100) -
     (classOrder.includes(b) ? classOrder.indexOf(b) : 100) || a.localeCompare(b));
-let cars = [], limit = 12, brand = 'benz', rates = [], localRates = [], rateMode = 'unset', rateInfo = '';
+let cars = [], limit = 12, brand = 'benz', rates = [], localRates = [], publicJC = [], localJC = [], rateMode = 'unset', rateInfo = '';
 
 function matches(name, value) {
   const q = compact(value), n = norm(name);
@@ -70,11 +70,40 @@ function validRate(r) {
     percent(r.minDownPct) && percent(r.maxDownPct) && r.minDownPct <= r.maxDownPct &&
     percent(r.minDiscountPct) && percent(r.maxDiscountPct) && r.minDiscountPct <= r.maxDiscountPct;
 }
+const seoulDate = () => new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
+function validJC(r) {
+  return r && /^20\d{2}$/.test(String(r.year)) && typeof r.model === 'string' &&
+    !!r.model.trim() && r.model.length <= 160 && validDate(r.startDate) &&
+    validDate(r.endDate) && r.startDate <= r.endDate;
+}
+function canUseJC() {
+  const c = selectedCar(), today = seoulDate();
+  return !!c && [...publicJC,...localJC].some(r => validJC(r) && String(r.year) === c.year &&
+    compact(r.model) === compact(c.name) && r.startDate <= today && today <= r.endDate);
+}
+const jcMenuOption = $('optionJC');
+function refreshJC() {
+  const allowed = canUseJC();
+  if (allowed) {
+    jcMenuOption.hidden = jcMenuOption.disabled = false;
+    if (!jcMenuOption.parentNode) $('pay').appendChild(jcMenuOption);
+  }
+  if (!allowed && $('pay').value === 'mbm-jc') {
+    $('pay').value = 'cash';
+    $('rate').value = '';
+    rateMode = 'unset';
+    rateInfo = '';
+  }
+  if (!allowed && jcMenuOption.parentNode) jcMenuOption.remove();
+  $('jcStatus').textContent = allowed ? 'MBM JC 대상 차종입니다. 적용 금리는 기간 및 조건별로 다릅니다.' :
+    (publicJC.length || localJC.length) ? '이 연식·모델에는 현재 확인된 MBM JC 조건이 없습니다.' :
+    'MBM JC는 확인된 조건표 대상 차량만 선택할 수 있습니다.';
+}
 function currentRate() {
   const car = selectedCar(), down = number('down',100), discount = number('discount',100);
   const program = $('pay').value, customer = program === 'mbm-jc' ? $('jcCustomer').value : 'standard';
   const months = Number($('months').value), today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
-  if (!car || down === null || discount === null) return {mode:'unset'};
+  if (!car || down === null || discount === null || (program === 'mbm-jc' && !canUseJC())) return {mode:'unset'};
   const match = r => validRate(r) && r.program === program && r.customer === customer &&
     String(r.year) === car.year && compact(r.model) === compact(car.name) && r.months === months &&
     r.startDate <= today && today <= r.endDate && down >= r.minDownPct && down <= r.maxDownPct &&
@@ -99,9 +128,73 @@ function color(key) {
   return mode === 'custom' ? $(key+'Other').value.trim().slice(0,60) : mode;
 }
 function clearColors() {
+  clearQuotePhotos();
   for (const k of ['exterior','interior']) { $(k).value = ''; $(k+'Other').value = ''; }
 }
+const photos = {
+  exterior:{version:0,url:null,pending:false},
+  interior:{version:0,url:null,pending:false}
+};
+const photoTypes = ['image/jpeg','image/png','image/webp'];
+function photoState() {
+  const state = Object.values(photos);
+  $('quotePhotos').hidden = !state.some(p => p.url && !p.pending);
+  $('print').disabled = state.some(p => p.pending);
+}
+function clearPhoto(key) {
+  const p = photos[key];
+  ++p.version;
+  if (p.url) URL.revokeObjectURL(p.url);
+  p.url = null;
+  p.pending = false;
+  $(key+'QuotePhoto').removeAttribute('src');
+  $(key+'PhotoFigure').hidden = true;
+  $(key+'PhotoRemove').hidden = true;
+  $(key+'PhotoFile').value = '';
+  $(key+'PhotoStatus').textContent = '';
+  photoState();
+}
+function clearQuotePhotos() { Object.keys(photos).forEach(clearPhoto); }
+function updatePhotoCaptions(exterior,interior) {
+  $('exteriorPhotoCaption').textContent = exterior ? '외관 · '+exterior : '외관';
+  $('interiorPhotoCaption').textContent = interior ? '시트 · '+interior : '시트';
+}
+for (const key of Object.keys(photos)) {
+  $(key+'PhotoRemove').onclick = () => clearPhoto(key);
+  $(key+'PhotoFile').addEventListener('change',async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const status = $(key+'PhotoStatus');
+    if (!photoTypes.includes(file.type) || file.size === 0 || file.size > 10_000_000) {
+      status.textContent = 'JPG·PNG·WebP (10MB 이하)만 사용할 수 있습니다.';
+      e.target.value = '';
+      return;
+    }
+    clearPhoto(key);
+    const p = photos[key], version = p.version;
+    const img = $(key+'QuotePhoto');
+    p.url = URL.createObjectURL(file);
+    p.pending = true;
+    $(key+'PhotoRemove').hidden = false;
+    status.textContent = '사진을 불러오는 중…';
+    photoState();
+    img.src = p.url;
+    try {
+      await img.decode();
+      if (version !== p.version) return;
+      p.pending = false;
+      $(key+'PhotoFigure').hidden = false;
+      status.textContent = '첨부됨 · 인쇄 및 PDF에 포함됩니다.';
+      photoState();
+    } catch {
+      if (version !== p.version) return;
+      clearPhoto(key);
+      status.textContent = '사진을 읽을 수 없습니다. 파일을 다시 선택해 주세요.';
+    }
+  });
+}
 function calc() {
+  refreshJC();
   const car = selectedCar();
   const loan = $('pay').value !== 'cash';
   $('jcCustomerField').hidden = $('pay').value !== 'mbm-jc';
@@ -109,6 +202,7 @@ function calc() {
   $('loanFields').hidden = !loan;
   if (!car) return;
   const exterior = color('exterior'), interior = color('interior');
+  updatePhotoCaptions(exterior,interior);
   $('quoteConfig').innerHTML = `<h3>${esc(car.year)}년형 ${esc(car.name)}</h3><p>구매 방식: ${esc(purchaseLabel())}<br>희망 외장: ${esc(exterior || '미선택')}<br>희망 시트: ${esc(interior || '미선택')}</p>`;
   const discount = number('discount',100), downPct = number('down',100);
   const rate = number('rate',100), months = Number($('months').value);
@@ -203,14 +297,17 @@ $('localRateFile').addEventListener('change',async () => {
     if (file.size > 1_000_000) throw Error('size');
     const f = JSON.parse(await file.text());
     if (version !== localLoadVersion) return;
-    if (!Array.isArray(f?.rates) || !f.rates.length || f.rates.length > 2500 ||
-        !f.rates.every(validRate)) throw Error('format');
+    if (!Array.isArray(f?.rates) || f.rates.length > 2500 || !f.rates.every(validRate) ||
+        !Array.isArray(f.jcEligible) || f.jcEligible.length > 2500 || !f.jcEligible.every(validJC) ||
+        !(f.rates.length || f.jcEligible.length)) throw Error('format');
     localRates = f.rates;
-    $('localRateStatus').textContent = '이 화면에만 금리 '+localRates.length+'개를 불러왔습니다.';
+    localJC = f.jcEligible;
+    $('localRateStatus').textContent = '이 화면에만 JC 대상 '+localJC.length+'종과 금리 '+localRates.length+'건을 불러왔습니다.';
   } catch {
     if (version !== localLoadVersion) return;
     localRates = [];
-    $('localRateStatus').textContent = '금리표를 읽지 못했습니다. 변환된 상담용 JSON 파일인지 확인해 주세요.';
+    localJC = [];
+    $('localRateStatus').textContent = '파일을 읽지 못했습니다. JC 대상 목록이 포함된 최신 상담용 JSON을 선택해 주세요.';
   }
   $('localRateFile').value = '';
   syncRate(true);
@@ -219,6 +316,7 @@ $('localRateFile').addEventListener('change',async () => {
 $('clearLocalRates').onclick = () => {
   ++localLoadVersion;
   localRates = [];
+  localJC = [];
   $('localRateFile').value = '';
   $('localRateStatus').textContent = '불러온 상담용 금리를 지웠습니다.';
   syncRate(true);
@@ -228,6 +326,7 @@ $('print').onclick = () => { syncRate(); calc(); window.print(); };
 loadJSON('vehicles.json').then(init).catch(() => { $('count').textContent = '차량 데이터를 불러오지 못했습니다. GitHub Pages에서 열어 주세요.'; });
 loadJSON('finance.json').then(f => {
   rates = f?.status === 'public' && Array.isArray(f.rates) ? f.rates : [];
+  publicJC = f?.status === 'public' && Array.isArray(f.jcEligible) ? f.jcEligible.filter(validJC) : [];
   syncRate();
   calc();
 }).catch(() => {});
