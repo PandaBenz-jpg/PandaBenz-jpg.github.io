@@ -47,6 +47,30 @@ function number(id,max) {
   return Number.isFinite(x) && x >= 0 && x <= max ? x : null;
 }
 function selectedCar() { return $('car').value === '' ? undefined : cars[Number($('car').value)]; }
+function discountFor(car=selectedCar()) {
+  if (!car) return null;
+  const total = car.price*10000;
+  if ($('discountMode').value === 'amount') {
+    const raw = $('discountAmount').value.trim();
+    if (!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(raw)) return null;
+    const amount = Number(raw.replaceAll(',',''));
+    if (!Number.isSafeInteger(amount) || amount < 0 || amount > total) return null;
+    return {amount,percent:total ? amount/total*100 : 0};
+  }
+  const percent = number('discount',100);
+  return percent === null ? null : {amount:Math.round(total*percent/100),percent};
+}
+let priorDiscountMode = 'percent';
+function changeDiscountMode() {
+  const mode = $('discountMode').value;
+  $('discountMode').value = priorDiscountMode;
+  const prior = discountFor();
+  $('discountMode').value = mode;
+  if (mode === 'amount') $('discountAmount').value = prior ? String(prior.amount) : '';
+  else $('discount').value = prior ? String(Number(prior.percent.toFixed(8))) : '';
+  priorDiscountMode = mode;
+  calc();
+}
 const loanTerms = {loan:[12,24,36,48,60], 'mbm-jc':[24,36,48,60,72]};
 function setTerms() {
   const values = loanTerms[$('pay').value];
@@ -100,14 +124,14 @@ function refreshJC() {
     'MBM JC는 확인된 조건표 대상 차량만 선택할 수 있습니다.';
 }
 function currentRate() {
-  const car = selectedCar(), down = number('down',100), discount = number('discount',100);
+  const car = selectedCar(), down = number('down',100), discount = discountFor(car)?.percent ?? null;
   const program = $('pay').value, customer = program === 'mbm-jc' ? $('jcCustomer').value : 'standard';
   const months = Number($('months').value), today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
   if (!car || down === null || discount === null || (program === 'mbm-jc' && !canUseJC())) return {mode:'unset'};
   const match = r => validRate(r) && r.program === program && r.customer === customer &&
     String(r.year) === car.year && compact(r.model) === compact(car.name) && r.months === months &&
     r.startDate <= today && today <= r.endDate && down >= r.minDownPct && down <= r.maxDownPct &&
-    discount >= r.minDiscountPct && discount <= r.maxDiscountPct;
+    discount >= r.minDiscountPct-1e-8 && discount <= r.maxDiscountPct+1e-8;
   const local = localRates.filter(match);
   const eligible = local.length ? local : rates.filter(match);
   return eligible.length === 1 ? {mode:local.length ? 'local' : 'published', row:eligible[0]} :
@@ -132,20 +156,39 @@ function clearColors() {
   for (const k of ['exterior','interior']) { $(k).value = ''; $(k+'Other').value = ''; }
 }
 const photos = {
-  exterior:{version:0,url:null,pending:false},
-  interior:{version:0,url:null,pending:false}
+  exterior:{version:0,data:null,pending:false},
+  interior:{version:0,data:null,pending:false}
 };
-const photoTypes = ['image/jpeg','image/png','image/webp'];
+function photoType(bytes) {
+  const sig = [...new Uint8Array(bytes,0,Math.min(bytes.byteLength,12))];
+  const start = a => a.every((b,i)=>sig[i]===b);
+  if (start([255,216,255])) return 'image/jpeg';
+  if (start([137,80,78,71,13,10,26,10])) return 'image/png';
+  if (start([82,73,70,70]) && sig.slice(8,12).join(',')==='87,69,66,80') return 'image/webp';
+  return null;
+}
+function photoData(bytes,type) {
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(new Blob([bytes],{type}));
+  });
+}
 function photoState() {
   const state = Object.values(photos);
-  $('quotePhotos').hidden = !state.some(p => p.url && !p.pending);
-  $('print').disabled = state.some(p => p.pending);
+  const count = state.filter(p => p.data && !p.pending).length;
+  const pending = state.some(p => p.pending);
+  $('quotePhotos').hidden = !count;
+  $('photoStatus').textContent = pending ? '사진을 읽는 중입니다. 완료되면 인쇄할 수 있습니다.' :
+    count ? '사진 '+count+'장 첨부 완료 · 아래 미리보기와 인쇄에 같은 사진이 들어갑니다.' :
+    '사진 0장 첨부 · 견적서 사진 추가에서 파일을 선택해 주세요.';
+  $('print').disabled = pending;
 }
 function clearPhoto(key) {
   const p = photos[key];
   ++p.version;
-  if (p.url) URL.revokeObjectURL(p.url);
-  p.url = null;
+  p.data = null;
   p.pending = false;
   $(key+'QuotePhoto').removeAttribute('src');
   $(key+'PhotoFigure').hidden = true;
@@ -165,7 +208,7 @@ for (const key of Object.keys(photos)) {
     const file = e.target.files?.[0];
     if (!file) return;
     const status = $(key+'PhotoStatus');
-    if (!photoTypes.includes(file.type) || file.size === 0 || file.size > 10_000_000) {
+    if (!file.size || file.size > 10_000_000) {
       status.textContent = 'JPG·PNG·WebP (10MB 이하)만 사용할 수 있습니다.';
       e.target.value = '';
       return;
@@ -173,23 +216,29 @@ for (const key of Object.keys(photos)) {
     clearPhoto(key);
     const p = photos[key], version = p.version;
     const img = $(key+'QuotePhoto');
-    p.url = URL.createObjectURL(file);
     p.pending = true;
     $(key+'PhotoRemove').hidden = false;
     status.textContent = '사진을 불러오는 중…';
     photoState();
-    img.src = p.url;
     try {
+      const bytes = await file.arrayBuffer();
+      const type = photoType(bytes);
+      if (!type) throw Error('invalid photo');
+      const data = await photoData(bytes,type);
+      if (version !== p.version) return;
+      img.src = data;
       await img.decode();
+      if (version !== p.version) return;
+      p.data = data;
       if (version !== p.version) return;
       p.pending = false;
       $(key+'PhotoFigure').hidden = false;
-      status.textContent = '첨부됨 · 인쇄 및 PDF에 포함됩니다.';
+      status.textContent = '첨부 완료: '+file.name;
       photoState();
     } catch {
       if (version !== p.version) return;
       clearPhoto(key);
-      status.textContent = '사진을 읽을 수 없습니다. 파일을 다시 선택해 주세요.';
+      status.textContent = '사진을 읽을 수 없습니다. JPG·PNG·WebP 원본인지 확인해 주세요.';
     }
   });
 }
@@ -204,17 +253,19 @@ function calc() {
   const exterior = color('exterior'), interior = color('interior');
   updatePhotoCaptions(exterior,interior);
   $('quoteConfig').innerHTML = `<h3>${esc(car.year)}년형 ${esc(car.name)}</h3><p>구매 방식: ${esc(purchaseLabel())}<br>희망 외장: ${esc(exterior || '미선택')}<br>희망 시트: ${esc(interior || '미선택')}</p>`;
-  const discount = number('discount',100), downPct = number('down',100);
+  const discount = discountFor(car), downPct = number('down',100);
+  $('discountPercentField').hidden = $('discountMode').value !== 'percent';
+  $('discountAmountField').hidden = $('discountMode').value !== 'amount';
   const rate = number('rate',100), months = Number($('months').value);
   const price = car.price*10000;
   if (discount === null) {
     $('net').textContent = '—';
-    $('details').textContent = '할인율을 0~100% 사이로 입력해 주세요.';
+    $('details').textContent = $('discountMode').value === 'amount' ? '할인금액을 0원부터 차량가까지 정수로 입력해 주세요.' : '할인율을 0~100% 사이로 입력해 주세요.';
     return;
   }
-  const net = price*(1-discount/100);
+  const net = price-discount.amount;
   $('net').textContent = fmt(net);
-  let details = `<p>정상 차량가 ${fmt(price)}<br>가정 할인액 ${fmt(price-net)}</p>`;
+  let details = `<p>정상 차량가 ${fmt(price)}<br>가정 할인율 ${pct(discount.percent)}<br>가정 할인금액 ${fmt(discount.amount)}</p>`;
   if (loan) {
     $('rateHint').textContent = autoRate() ? (rateMode === 'local' ? '상담용 금리표에서 자동 적용: ' : '공개 금리표에서 자동 적용: ') + rateInfo :
       rateMode === 'ambiguous' ? '같은 조건의 금리가 여러 개입니다. 확인한 연 금리를 직접 입력해 주세요.' :
@@ -272,14 +323,18 @@ $('more').onclick = () => { limit += 12; render(); };
 $('modelsList').onclick = e => {
   const b = e.target.closest('button[data-car]');
   if (!b) return;
-  if ($('car').value !== b.dataset.car) clearColors();
+  const changed = $('car').value !== b.dataset.car;
+  if (changed) clearColors();
   $('car').value = b.dataset.car;
-  syncRate(true);
+  syncRate(changed);
   calc();
-  location.hash = 'estimate';
+  if (location.hash !== '#estimate') history.replaceState(history.state,'','#estimate');
+  $('estimateTitle').focus({preventScroll:true});
+  $('estimate').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
 };
+$('discountMode').addEventListener('change',changeDiscountMode);
 $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 'unset' : 'manual'; rateInfo = ''; calc(); });
-['car','pay','discount','down','months','jcCustomer'].forEach(id => $(id).addEventListener('input', () => {
+['car','pay','discount','discountAmount','down','months','jcCustomer'].forEach(id => $(id).addEventListener('input', () => {
   if (id === 'car') clearColors();
   if (id === 'pay') setTerms();
   syncRate(true);
@@ -322,7 +377,15 @@ $('clearLocalRates').onclick = () => {
   syncRate(true);
   calc();
 };
-$('print').onclick = () => { syncRate(); calc(); window.print(); };
+$('print').onclick = async () => {
+  if (Object.values(photos).some(p => p.pending)) return;
+  const pics = Object.keys(photos).filter(k=>photos[k].data).map(k=>$(k+'QuotePhoto'));
+  try { await Promise.all(pics.map(img=>img.decode())); }
+  catch { $('photoStatus').textContent = '인쇄용 사진을 불러오지 못했습니다. 사진을 다시 첨부해 주세요.'; return; }
+  syncRate();
+  calc();
+  window.print();
+};
 loadJSON('vehicles.json').then(init).catch(() => { $('count').textContent = '차량 데이터를 불러오지 못했습니다. GitHub Pages에서 열어 주세요.'; });
 loadJSON('finance.json').then(f => {
   rates = f?.status === 'public' && Array.isArray(f.rates) ? f.rates : [];
