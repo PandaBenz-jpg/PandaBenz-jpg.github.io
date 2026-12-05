@@ -16,7 +16,7 @@ const classLabel = code => /^[ACESGV]$/.test(code) ? code + ' 클래스' : code;
 const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) === brand).map(classOf)))
   .sort((a,b) => (classOrder.includes(a) ? classOrder.indexOf(a) : 100) -
     (classOrder.includes(b) ? classOrder.indexOf(b) : 100) || a.localeCompare(b));
-let cars = [], limit = 12, brand = 'benz', rates = [], rateMode = 'unset', rateInfo = '';
+let cars = [], limit = 12, brand = 'benz', rates = [], localRates = [], rateMode = 'unset', rateInfo = '';
 
 function matches(name, value) {
   const q = compact(value), n = norm(name);
@@ -47,27 +47,59 @@ function number(id,max) {
   return Number.isFinite(x) && x >= 0 && x <= max ? x : null;
 }
 function selectedCar() { return $('car').value === '' ? undefined : cars[Number($('car').value)]; }
+const loanTerms = {loan:[12,24,36,48,60], 'mbm-jc':[24,36,48,60,72]};
+function setTerms() {
+  const values = loanTerms[$('pay').value];
+  if (!values) return;
+  const current = Number($('months').value);
+  $('months').innerHTML = values.map(n => `<option value="${n}">${n}개월</option>`).join('');
+  $('months').value = String(values.includes(current) ? current : 60);
+}
+function validDate(text) {
+  if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+  const d = new Date(text+'T00:00:00Z');
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0,10) === text;
+}
+function validRate(r) {
+  const percent = x => Number.isFinite(x) && x >= 0 && x <= 100;
+  return r && ['loan','mbm-jc'].includes(r.program) && ['standard','retention'].includes(r.customer) &&
+    /^(20)\d{2}$/.test(String(r.year)) && typeof r.model === 'string' && r.model.trim() &&
+    loanTerms[r.program].includes(r.months) && percent(r.annualRate) &&
+    typeof r.label === 'string' && !!r.label.trim() && r.label.length <= 140 &&
+    validDate(r.startDate) && validDate(r.endDate) && r.startDate <= r.endDate &&
+    percent(r.minDownPct) && percent(r.maxDownPct) && r.minDownPct <= r.maxDownPct &&
+    percent(r.minDiscountPct) && percent(r.maxDiscountPct) && r.minDiscountPct <= r.maxDiscountPct;
+}
 function currentRate() {
   const car = selectedCar(), down = number('down',100), discount = number('discount',100);
+  const program = $('pay').value, customer = program === 'mbm-jc' ? $('jcCustomer').value : 'standard';
   const months = Number($('months').value), today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
-  if (!car || down === null || discount === null) return undefined;
-  const eligible = rates.filter(r => r &&
-    r.program === $('pay').value && r.customer === ($('pay').value === 'mbm-jc' ? $('jcCustomer').value : 'standard') &&
-    String(r.year) === car.year && compact(r.model) === compact(car.name) &&
-    r.months === months && Number.isFinite(r.annualRate) && r.annualRate >= 0 && r.annualRate <= 100 &&
-    typeof r.label === 'string' && r.label.trim() &&
-    /^\d{4}-\d{2}-\d{2}$/.test(r.startDate || '') && /^\d{4}-\d{2}-\d{2}$/.test(r.endDate || '') &&
-    r.startDate <= today && today <= r.endDate &&
-    Number.isFinite(r.minDownPct) && Number.isFinite(r.maxDownPct) && down >= r.minDownPct && down <= r.maxDownPct &&
-    Number.isFinite(r.minDiscountPct) && Number.isFinite(r.maxDiscountPct) && discount >= r.minDiscountPct && discount <= r.maxDiscountPct);
-  return eligible.length === 1 ? eligible[0] : undefined;
+  if (!car || down === null || discount === null) return {mode:'unset'};
+  const match = r => validRate(r) && r.program === program && r.customer === customer &&
+    String(r.year) === car.year && compact(r.model) === compact(car.name) && r.months === months &&
+    r.startDate <= today && today <= r.endDate && down >= r.minDownPct && down <= r.maxDownPct &&
+    discount >= r.minDiscountPct && discount <= r.maxDiscountPct;
+  const local = localRates.filter(match);
+  const eligible = local.length ? local : rates.filter(match);
+  return eligible.length === 1 ? {mode:local.length ? 'local' : 'published', row:eligible[0]} :
+    {mode:eligible.length ? 'ambiguous' : 'unset'};
 }
 function syncRate(resetManual = false) {
   if (rateMode === 'manual' && !resetManual) return;
-  const hit = currentRate();
-  $('rate').value = hit ? String(hit.annualRate) : '';
-  rateMode = hit ? 'published' : 'unset';
-  rateInfo = hit ? hit.label : '';
+  const {mode,row} = currentRate();
+  $('rate').value = row ? String(row.annualRate) : '';
+  rateMode = mode;
+  rateInfo = row ? row.label : '';
+}
+const autoRate = () => rateMode === 'published' || rateMode === 'local';
+const purchaseLabel = () => ({cash:'현금',loan:'일반 할부','mbm-jc':'벤츠 파이낸셜 저금리 (MBM JC)'}[$('pay').value] || '');
+function color(key) {
+  const mode = $(key).value;
+  $(key+'OtherField').hidden = mode !== 'custom';
+  return mode === 'custom' ? $(key+'Other').value.trim().slice(0,60) : mode;
+}
+function clearColors() {
+  for (const k of ['exterior','interior']) { $(k).value = ''; $(k+'Other').value = ''; }
 }
 function calc() {
   const car = selectedCar();
@@ -76,6 +108,8 @@ function calc() {
   $('jcCustomerField').style.display = $('jcCustomerField').hidden ? 'none' : '';
   $('loanFields').hidden = !loan;
   if (!car) return;
+  const exterior = color('exterior'), interior = color('interior');
+  $('quoteConfig').innerHTML = `<h3>${esc(car.year)}년형 ${esc(car.name)}</h3><p>구매 방식: ${esc(purchaseLabel())}<br>희망 외장: ${esc(exterior || '미선택')}<br>희망 시트: ${esc(interior || '미선택')}</p>`;
   const discount = number('discount',100), downPct = number('down',100);
   const rate = number('rate',100), months = Number($('months').value);
   const price = car.price*10000;
@@ -88,15 +122,16 @@ function calc() {
   $('net').textContent = fmt(net);
   let details = `<p>정상 차량가 ${fmt(price)}<br>가정 할인액 ${fmt(price-net)}</p>`;
   if (loan) {
-    $('rateHint').textContent = rateMode === 'published' ? rateInfo + ' 조건을 반영했습니다.' :
+    $('rateHint').textContent = autoRate() ? (rateMode === 'local' ? '상담용 금리표에서 자동 적용: ' : '공개 금리표에서 자동 적용: ') + rateInfo :
+      rateMode === 'ambiguous' ? '같은 조건의 금리가 여러 개입니다. 확인한 연 금리를 직접 입력해 주세요.' :
       rateMode === 'manual' ? '직접 입력한 금리로 계산합니다.' :
-      ($('pay').value === 'mbm-jc' ? '현재 조건에 자동 적용할 공개 저금리가 없습니다. 확인한 연 금리를 입력해 주세요.' : '자동 적용할 공개 금리가 없습니다. 연 금리를 직접 입력해 주세요.');
+      '선택한 조건에 확인된 금리가 없습니다. 기간별 금리표를 불러오거나 연 금리를 입력해 주세요.';
     if (rate === null || downPct === null || !Number.isInteger(months) || months <= 0) {
       details += '<p>적용 연 금리: ' + (rate === null ? '미입력 또는 확인 필요' : pct(rate)) + '<br>유효한 금리와 선수금을 입력하면 예상 월 납입금이 표시됩니다.</p>';
     } else {
       const down = net*downPct/100, principal = net-down, r = rate/1200;
       const m = r ? principal*r/-Math.expm1(-months*Math.log1p(r)) : principal/months;
-      const label = rateMode === 'published' ? esc(rateInfo) : '직접 입력';
+      const label = autoRate() ? '자동 적용' : '직접 입력';
       details += `<p><b>적용 연 금리 ${pct(rate)}</b> (${label})<br>할부 기간 ${months}개월<br>선수금 ${fmt(down)}<br>할부 원금 ${fmt(principal)}<br>예상 월 납입금 ${fmt(m)}<br>총 예상 이자 ${fmt(Math.max(0,m*months-principal))}</p>`;
     }
   }
@@ -143,6 +178,7 @@ $('more').onclick = () => { limit += 12; render(); };
 $('modelsList').onclick = e => {
   const b = e.target.closest('button[data-car]');
   if (!b) return;
+  if ($('car').value !== b.dataset.car) clearColors();
   $('car').value = b.dataset.car;
   syncRate(true);
   calc();
@@ -150,10 +186,45 @@ $('modelsList').onclick = e => {
 };
 $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 'unset' : 'manual'; rateInfo = ''; calc(); });
 ['car','pay','discount','down','months','jcCustomer'].forEach(id => $(id).addEventListener('input', () => {
-  syncRate(id === 'car' || id === 'pay' || id === 'jcCustomer');
+  if (id === 'car') clearColors();
+  if (id === 'pay') setTerms();
+  syncRate(true);
   calc();
 }));
-$('print').onclick = () => window.print();
+for (const id of ['exterior','interior','exteriorOther','interiorOther']) {
+  $(id).addEventListener('input',calc);
+}
+let localLoadVersion = 0;
+$('localRateFile').addEventListener('change',async () => {
+  const version = ++localLoadVersion;
+  const file = $('localRateFile').files?.[0];
+  if (!file) return;
+  try {
+    if (file.size > 1_000_000) throw Error('size');
+    const f = JSON.parse(await file.text());
+    if (version !== localLoadVersion) return;
+    if (!Array.isArray(f?.rates) || !f.rates.length || f.rates.length > 2500 ||
+        !f.rates.every(validRate)) throw Error('format');
+    localRates = f.rates;
+    $('localRateStatus').textContent = '이 화면에만 금리 '+localRates.length+'개를 불러왔습니다.';
+  } catch {
+    if (version !== localLoadVersion) return;
+    localRates = [];
+    $('localRateStatus').textContent = '금리표를 읽지 못했습니다. 변환된 상담용 JSON 파일인지 확인해 주세요.';
+  }
+  $('localRateFile').value = '';
+  syncRate(true);
+  calc();
+});
+$('clearLocalRates').onclick = () => {
+  ++localLoadVersion;
+  localRates = [];
+  $('localRateFile').value = '';
+  $('localRateStatus').textContent = '불러온 상담용 금리를 지웠습니다.';
+  syncRate(true);
+  calc();
+};
+$('print').onclick = () => { syncRate(); calc(); window.print(); };
 loadJSON('vehicles.json').then(init).catch(() => { $('count').textContent = '차량 데이터를 불러오지 못했습니다. GitHub Pages에서 열어 주세요.'; });
 loadJSON('finance.json').then(f => {
   rates = f?.status === 'public' && Array.isArray(f.rates) ? f.rates : [];
