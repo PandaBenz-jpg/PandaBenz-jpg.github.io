@@ -159,6 +159,99 @@ const photos = {
   exterior:{version:0,data:null,pending:false},
   interior:{version:0,data:null,pending:false}
 };
+let photoDBPromise;
+function openPhotoDB() {
+  if (!photoDBPromise) {
+    photoDBPromise = new Promise((resolve,reject)=>{
+      const open = indexedDB.open('PandaBenzQuotePhotos',1);
+      open.onupgradeneeded = () => open.result.createObjectStore('photos');
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+      open.onblocked = () => reject(Error('photo storage blocked'));
+    }).catch(error=>{photoDBPromise=undefined;throw error;});
+  }
+  return photoDBPromise;
+}
+async function photoRecord(action,key,record) {
+  const db = await openPhotoDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction('photos',action==='get'?'readonly':'readwrite');
+    const store = tx.objectStore('photos');
+    const req = action==='get' ? store.get(key) :
+      action==='put' ? store.put(record,key) : store.delete(key);
+    tx.oncomplete=()=>resolve(req.result);
+    tx.onabort=()=>reject(tx.error || Error('photo storage aborted'));
+    tx.onerror=()=>reject(tx.error || Error('photo storage failed'));
+  });
+}
+function photoKeys(slot) {
+  const car = selectedCar();
+  if (!car) return [];
+  const exterior=compact(color('exterior')), interior=compact(color('interior'));
+  const base=[car.year,compact(car.name),slot];
+  if (slot==='interior') return interior ? [JSON.stringify([...base,interior])] : [];
+  if (!exterior) return [];
+  const general=JSON.stringify([...base,exterior,'*']);
+  return interior ? [JSON.stringify([...base,exterior,interior]),general] : [general];
+}
+async function loadSavedPhoto(slot) {
+  const p=photos[slot], keys=photoKeys(slot), version=p.version;
+  if (!keys.length || p.data || p.pending) return;
+  try {
+    for (const key of keys) {
+      const saved=await photoRecord('get',key);
+      if (version!==p.version || p.data || p.pending) return;
+      if (!saved || !/^data:image\/(?:jpeg|png|webp);base64,/.test(saved.data)) continue;
+      const img=$(slot+'QuotePhoto');
+      p.pending=true;
+      photoState();
+      img.src=saved.data;
+      await img.decode();
+      if (version!==p.version) return;
+      p.pending=false;
+      p.data=saved.data;
+      p.savedKey=key;
+      p.name=saved.name;
+      $(slot+'PhotoFigure').hidden=false;
+      $(slot+'PhotoRemove').hidden=false;
+      $(slot+'PhotoForget').hidden=false;
+      $(slot+'PhotoStatus').textContent='저장 사진 자동 적용: '+(saved.name||'');
+      photoState();
+      break;
+    }
+  } catch {
+    if (version!==p.version) return;
+    if (p.pending) clearPhoto(slot);
+    $(slot+'PhotoStatus').textContent='저장 사진을 불러오지 못했습니다. 직접 첨부할 수 있습니다.';
+  }
+}
+async function saveCurrentPhoto(slot) {
+  const p=photos[slot], keys=photoKeys(slot), version=p.version, status=$(slot+'PhotoStatus');
+  if (!p.data || p.pending) return;
+  const broad = slot==='exterior' && $('exteriorReuse').checked;
+  if (!keys.length || (slot==='exterior' && !broad && keys.length!==2)) {
+    status.textContent=slot==='exterior' ? '외장색과 시트색을 먼저 선택해 주세요.' : '시트색을 먼저 선택해 주세요.';
+    return;
+  }
+  const key=broad ? keys.at(-1) : keys[0];
+  try {
+    await photoRecord('put',key,{data:p.data,name:p.name});
+    if (version!==p.version) return;
+    p.savedKey=key;
+    $(slot+'PhotoForget').hidden=false;
+    status.textContent='이 브라우저에 저장 완료: '+(p.name||'');
+  } catch { if(version===p.version) status.textContent='브라우저에 저장하지 못했습니다. 지금 견적에서는 그대로 사용할 수 있습니다.'; }
+}
+async function forgetCurrentPhoto(slot) {
+  const p=photos[slot], key=p.savedKey, version=p.version;
+  if (!key) return;
+  try {
+    await photoRecord('delete',key);
+    if (version!==p.version) return;
+    clearPhoto(slot);
+    $(slot+'PhotoStatus').textContent='저장 사진을 삭제했습니다.';
+  } catch { if(version===p.version) $(slot+'PhotoStatus').textContent='저장 사진을 삭제하지 못했습니다.'; }
+}
 function photoType(bytes) {
   const sig = [...new Uint8Array(bytes,0,Math.min(bytes.byteLength,12))];
   const start = a => a.every((b,i)=>sig[i]===b);
@@ -189,10 +282,15 @@ function clearPhoto(key) {
   const p = photos[key];
   ++p.version;
   p.data = null;
+  p.savedKey = null;
+  p.name = '';
   p.pending = false;
   $(key+'QuotePhoto').removeAttribute('src');
   $(key+'PhotoFigure').hidden = true;
   $(key+'PhotoRemove').hidden = true;
+  $(key+'PhotoSave').hidden = true;
+  $(key+'PhotoForget').hidden = true;
+  if (key==='exterior') { $('exteriorReuseBox').hidden=true; $('exteriorReuse').checked=false; }
   $(key+'PhotoFile').value = '';
   $(key+'PhotoStatus').textContent = '';
   photoState();
@@ -204,6 +302,8 @@ function updatePhotoCaptions(exterior,interior) {
 }
 for (const key of Object.keys(photos)) {
   $(key+'PhotoRemove').onclick = () => clearPhoto(key);
+  $(key+'PhotoSave').onclick = () => saveCurrentPhoto(key);
+  $(key+'PhotoForget').onclick = () => forgetCurrentPhoto(key);
   $(key+'PhotoFile').addEventListener('change',async e => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -230,9 +330,11 @@ for (const key of Object.keys(photos)) {
       await img.decode();
       if (version !== p.version) return;
       p.data = data;
-      if (version !== p.version) return;
+      p.name = file.name;
       p.pending = false;
       $(key+'PhotoFigure').hidden = false;
+      $(key+'PhotoSave').hidden = false;
+      if (key==='exterior') $('exteriorReuseBox').hidden=false;
       status.textContent = '첨부 완료: '+file.name;
       photoState();
     } catch {
@@ -341,7 +443,18 @@ $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 
   calc();
 }));
 for (const id of ['exterior','interior','exteriorOther','interiorOther']) {
-  $(id).addEventListener('input',calc);
+  $(id).addEventListener('input',() => {
+    if (id.startsWith('exterior')) {
+      clearPhoto('exterior');
+      void loadSavedPhoto('exterior');
+    } else {
+      clearPhoto('interior');
+      clearPhoto('exterior');
+      void loadSavedPhoto('interior');
+      void loadSavedPhoto('exterior');
+    }
+    calc();
+  });
 }
 let localLoadVersion = 0;
 $('localRateFile').addEventListener('change',async () => {
