@@ -5,8 +5,18 @@ const pct = n => n.toLocaleString('ko-KR', {maximumFractionDigits:2}) + '%';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).normalize('NFKC').toLowerCase().trim();
 const compact = s => norm(s).replace(/\s+/g,'');
-const familyOf = car => /\b(GLE|GLS)(?=\s|\d|$)/i.exec(car.name)?.[1].toUpperCase();
-let cars = [], limit = 12, family = '', rates = [], rateMode = 'unset', rateInfo = '';
+const brandOf = car => /^Mercedes-AMG\s/i.test(car.name) ? 'amg' :
+  /^Mercedes-Maybach\s/i.test(car.name) ? 'maybach' : 'benz';
+const classOrder = ['A','CLA','C','CLE','E','S','GLA','GLB','GLC','GLE','GLS','G','V','EQA','EQB','EQC','EQE','EQS','SL','GT'];
+const classOf = car => {
+  const name = car.name.trim().replace(/^Mercedes-(?:AMG|Maybach)\s+/i,'');
+  return name.match(/^[A-Z]+(?=\s|[-\d]|$)/i)?.[0].toUpperCase() || '기타';
+};
+const classLabel = code => /^[ACESGV]$/.test(code) ? code + ' 클래스' : code;
+const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) === brand).map(classOf)))
+  .sort((a,b) => (classOrder.includes(a) ? classOrder.indexOf(a) : 100) -
+    (classOrder.includes(b) ? classOrder.indexOf(b) : 100) || a.localeCompare(b));
+let cars = [], limit = 12, brand = 'benz', rates = [], rateMode = 'unset', rateInfo = '';
 
 function matches(name, value) {
   const q = compact(value), n = norm(name);
@@ -19,11 +29,12 @@ function matches(name, value) {
 
 function render() {
   const query = $('search').value, year = $('year').value, type = $('type').value;
+  const modelClass = $('modelClass').value;
   const list = cars.filter(c =>
+    brandOf(c) === brand && (!modelClass || classOf(c) === modelClass) &&
     matches(c.name, query) && (!year || c.year === year) &&
-    (!type || c.spec[0].includes(type)) &&
-    (!family || (family === 'both' ? Boolean(familyOf(c)) : familyOf(c) === family)));
-  const showAll = family || /^(gle|gls)(?:\s*\d.*)?$/i.test(query.trim());
+    (!type || c.spec[0].includes(type)));
+  const showAll = Boolean(modelClass) || /^(gle|gls)(?:\s*\d.*)?$/i.test(query.trim());
   $('count').textContent = list.length + '개 모델';
   $('modelsList').innerHTML = (showAll ? list : list.slice(0,limit)).map(c => `<article class="model"><small class="eyebrow">MY${esc(c.year.slice(2))}</small><h3>${esc(c.name)}</h3><strong>${c.price.toLocaleString('ko-KR')}만원</strong><p>${esc(c.spec.slice(0,3).join(' · '))}</p><details><summary>상세 제원</summary><p>${c.spec.slice(3).map((v,i)=>esc(['배기량','최고출력','최대토크','배터리 셀','배터리 용량','변속기'][i]||'')+' '+esc(v)).join('<br>')}</p></details><button class="btn" type="button" data-car="${cars.indexOf(c)}">견적 계산 ↗</button></article>`).join('') || '<p>조건에 맞는 모델이 없습니다.</p>';
   $('more').hidden = Boolean(showAll) || list.length <= limit;
@@ -91,32 +102,40 @@ function calc() {
   }
   $('details').innerHTML = details;
 }
-function selectFamily(button) {
-  family = button.dataset.family;
-  for (const b of $('familyFilters').querySelectorAll('button')) {
-    b.classList.toggle('primary', b === button);
-    b.setAttribute('aria-pressed', String(b === button));
-  }
+function updateClasses() {
+  $('modelClass').innerHTML = '<option value="">전체 클래스</option>' + orderedClasses(brand)
+    .map(code => `<option value="${esc(code)}">${esc(classLabel(code))}</option>`).join('');
+  $('modelClass').value = '';
 }
 function loadJSON(path) { return fetch(path, {cache:'no-cache'}).then(r => { if (!r.ok) throw Error(path); return r.json(); }); }
 function init(data) {
   if (!Array.isArray(data)) throw Error('vehicles');
   cars = data;
+  updateClasses();
   $('car').innerHTML = cars.map((c,i) => `<option value="${i}">${esc(c.year)} ${esc(c.name)}</option>`).join('');
   render();
   syncRate();
   calc();
 }
-$('familyFilters').onclick = e => {
-  const button = e.target.closest('button[data-family]');
-  if (!button) return;
-  selectFamily(button);
+$('brandFilters').onclick = e => {
+  const button = e.target.closest('button[data-brand]');
+  if (!button || button.dataset.brand === brand) return;
+  brand = button.dataset.brand;
+  for (const b of $('brandFilters').querySelectorAll('button')) {
+    b.classList.toggle('primary', b === button);
+    b.setAttribute('aria-pressed', String(b === button));
+  }
   $('search').value = $('year').value = $('type').value = '';
+  updateClasses();
   limit = 12;
   render();
 };
+$('modelClass').addEventListener('change', () => {
+  $('search').value = '';
+  limit = 12;
+  render();
+});
 ['search','year','type'].forEach(id => $(id).addEventListener('input', () => {
-  if (id === 'search' && family) selectFamily($('familyFilters').querySelector('button[data-family=""]'));
   limit = 12;
   render();
 }));
