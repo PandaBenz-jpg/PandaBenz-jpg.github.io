@@ -221,7 +221,7 @@ main>section:not(.hero):not(.quick) h2::after{content:"";position:absolute;left:
 .promo-all{margin:0 0 8px;padding:2px 14px 14px;border:1px dashed rgba(212,175,55,.55);border-radius:8px;background:linear-gradient(180deg,rgba(212,175,55,.07),rgba(0,0,0,0) 70%)}
 .promo-all>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;cursor:pointer;list-style:none;font-weight:bold;color:#fff}
 .promo-all>summary::-webkit-details-marker{display:none}
-.promo-all-title{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.4}
+.promo-all-title{display:block;font-size:15px;line-height:1.4}
 .promo-all-title b{color:var(--red)}
 .promo-all-hint{font-size:12px;font-weight:normal;color:#9aa1aa}
 .promo-all>summary::after{content:"▾";font-size:13px;color:var(--gold-l);transition:transform .2s ease}
