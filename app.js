@@ -167,6 +167,90 @@ function color(key) {
 function clearColors() {
   for (const k of ['exterior','interior']) { $(k).value = ''; $(k+'Other').value = ''; }
 }
+function updatePromoUI() {
+  const car = selectedCar(), pr = promoOf(car);
+  const box = $('promoAppliedBox'), checks = $('promoCheckboxes');
+  if (!car || !pr) {
+    box.hidden = true;
+    checks.hidden = true;
+    return;
+  }
+  const lines = [];
+  if (pr.cashPct) lines.push('기본 현금 할인 ' + pr.cashPct + '%');
+  else if (pr.cashWon) lines.push('기본 현금 할인 ' + fmt(pr.cashWon));
+  if (pr.mbmPct) lines.push('MBM 금융 추가 할인 +' + pr.mbmPct + '% (일반할부/JC 이용 시)');
+  if (pr.zeroInterest) lines.push(pr.zeroInterest);
+  if (pr.if60 !== null && pr.if60 !== undefined) lines.push('일반할부(IF 60개월·선수30%) 기준 연 ' + pr.if60 + '%');
+  if (pr.ew) lines.push(pr.ew);
+  if (pr.extra) lines.push(pr.extra);
+  if (lines.length) {
+    box.innerHTML = '<strong>12월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
+    box.hidden = false;
+  } else {
+    box.hidden = true;
+  }
+  checks.hidden = false;
+  $('chkRetentionWrap').hidden = !pr.retentionPct;
+  $('chkRetentionLabel').textContent = '벤츠 재구매 고객 (Cash Retention +' + pr.retentionPct + '%)';
+  const tradePct = (pr.sSpecial && $('chkSSpecial').checked) ? 3 : pr.tradeInPct;
+  $('chkTradeInWrap').hidden = !pr.tradeInPct;
+  $('chkTradeInLabel').textContent = '기존 벤츠 매각 (Trade-in +' + tradePct + '%)';
+  $('chkSSpecialWrap').hidden = !pr.sSpecial;
+  $('chkConquestWrap').hidden = !pr.conquestPct;
+  $('chkConquestLabel').textContent = '타사 프리미엄 보유 (Conquest +' + pr.conquestPct + '% · 재구매와 중복 불가)';
+  $('resetAutoDiscount').hidden = autoDiscount;
+}
+
+function applyAutoDiscount(force = false) {
+  if (!autoDiscount && !force) return;
+  autoDiscount = true;
+  const car = selectedCar(), pr = promoOf(car);
+  if (!car || !pr) return;
+  const pay = $('pay').value;
+  let pctSum = pr.cashPct || 0;
+  let wonSum = pr.cashWon || 0;
+  if (pay !== 'cash' && pr.mbmPct) pctSum += pr.mbmPct;
+  if ($('chkRetention').checked && pr.retentionPct) pctSum += pr.retentionPct;
+  if (pr.sSpecial && $('chkSSpecial').checked) {
+    pctSum += 4;
+    if ($('chkTradeIn').checked) pctSum += 3;
+  } else if ($('chkTradeIn').checked && pr.tradeInPct) {
+    pctSum += pr.tradeInPct;
+  }
+  if ($('chkConquest').checked && pr.conquestPct) pctSum += pr.conquestPct;
+
+  if (wonSum && !pctSum) {
+    $('discountMode').value = 'amount';
+    priorDiscountMode = 'amount';
+    $('discountAmount').value = wonSum.toLocaleString('ko-KR');
+  } else {
+    $('discountMode').value = 'percent';
+    priorDiscountMode = 'percent';
+    const total = car.price * 10000;
+    const totalPct = pctSum + (wonSum && total ? (wonSum / total * 100) : 0);
+    $('discount').value = String(Number(totalPct.toFixed(2)));
+  }
+  $('resetAutoDiscount').hidden = true;
+}
+
+function applyZeroInterestDefaults() {
+  const pr = promoOf();
+  if ($('pay').value !== 'mbm-jc' || !pr) return;
+  if (pr.sSpecial && $('chkSSpecial').checked) {
+    $('jcCustomer').value = 'retention';
+    $('months').value = '24';
+    return;
+  }
+  const z = pr.zeroInterest || '';
+  if (z.includes('선수 75%')) {
+    $('down').value = '75';
+    $('months').value = '24';
+  } else if (z.includes('선수 65%')) {
+    $('down').value = '65';
+    $('months').value = '24';
+  }
+}
+
 function calc() {
   refreshJC();
   updatePromoUI();
