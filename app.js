@@ -486,7 +486,7 @@ function renderPromoTable() {
       `<td data-label="정상가"><span class="promo-price">${car.price.toLocaleString('ko-KR')}만원</span></td>` +
       `<td data-label="현금 할인">${cash}</td>` +
       `<td data-label="최대 할인가"><span class="promo-max">${maxMan.toLocaleString('ko-KR')}만원` +
-      `<small>최대 ${(maxWon / 10000).toLocaleString('ko-KR')}만원 할인</small></span></td>` +
+      `<small>최대 ${Math.round(maxWon / 10000).toLocaleString('ko-KR')}만원 할인</small></span></td>` +
       `<td data-label="핵심 혜택"><span class="chips">${chips || '상담 시 안내'}</span></td></tr>`;
   }).join('');
   box.innerHTML = `<div class="promo-table-wrap"><table class="promo-table">` +
