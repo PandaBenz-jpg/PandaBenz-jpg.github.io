@@ -428,7 +428,6 @@ loadJSON('promotion.json').then(p => {
 }).catch(() => {});
 
 /* ===== 3차 업그레이드 : 12월 전차종 판매조건 · 금융할인 강조 ===== */
-const KAKAO_URL = 'https://open.kakao.com/o/sPaZvFyh';
 function pctText(n) {
   return (Math.round(n * 10) / 10).toLocaleString('ko-KR', {maximumFractionDigits:1}) + '%';
 }
@@ -588,9 +587,9 @@ if ($('bookDate')) {
 });
 const bookKakaoBtn = $('bookKakao');
 if (bookKakaoBtn) bookKakaoBtn.addEventListener('click', () => {
+  // 링크 자체가 오픈카톡을 새 창으로 엶(인앱 브라우저에서도 동작). 적어 둔 내용이 있으면 복사만 덧붙인다.
   const info = bookingInfo();
   if ($('bookCopyBox')) $('bookCopyBox').hidden = true;
-  window.open(KAKAO_URL, '_blank', 'noopener');
   if (!info.hasContent) {
     bookingStatus('오픈카톡 1:1 대화창을 열었습니다. 위에 내용을 적어 두시면 다음부터 자동으로 복사됩니다.', false);
     return;
