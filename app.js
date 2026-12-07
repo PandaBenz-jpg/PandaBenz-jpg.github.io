@@ -17,6 +17,19 @@ const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) =
   .sort((a,b) => (classOrder.includes(a) ? classOrder.indexOf(a) : 100) -
     (classOrder.includes(b) ? classOrder.indexOf(b) : 100) || a.localeCompare(b));
 let cars = [], limit = 12, brand = 'benz', rates = [], localRates = [], publicJC = [], localJC = [], rateMode = 'unset', rateInfo = '';
+let promoModels = {}, autoDiscount = true;
+const promoOf = (car=selectedCar()) => car ? (promoModels[car.year + '|' + car.name] || null) : null;
+function promoSummaryLine(pr) {
+  if (!pr) return '';
+  const parts = [];
+  if (pr.cashPct) parts.push('현금 ' + pr.cashPct + '%');
+  else if (pr.cashWon) parts.push('현금 ' + (pr.cashWon/10000).toLocaleString('ko-KR') + '만원');
+  if (pr.mbmPct) parts.push('MBM +' + pr.mbmPct + '%');
+  if (pr.zeroInterest) parts.push('무이자 0%');
+  else if (pr.jc) parts.push('JC 저금리');
+  if (pr.ew) parts.push('보증연장');
+  return parts.join(' · ');
+}
 
 function matches(name, value) {
   const q = compact(value), n = norm(name);
@@ -36,7 +49,7 @@ function render() {
     (!type || c.spec[0].includes(type)));
   const showAll = Boolean(modelClass) || /^(gle|gls)(?:\s*\d.*)?$/i.test(query.trim());
   $('count').textContent = list.length + '개 모델';
-  $('modelsList').innerHTML = (showAll ? list : list.slice(0,limit)).map(c => `<article class="model"><small class="eyebrow">MY${esc(c.year.slice(2))}</small><h3>${esc(c.name)}</h3><strong>${c.price.toLocaleString('ko-KR')}만원</strong><p>${esc(c.spec.slice(0,3).join(' · '))}</p><details><summary>상세 제원</summary><p>${c.spec.slice(3).map((v,i)=>esc(['배기량','최고출력','최대토크','배터리 셀','배터리 용량','변속기'][i]||'')+' '+esc(v)).join('<br>')}</p></details><button class="btn" type="button" data-car="${cars.indexOf(c)}">견적 계산 ↗</button></article>`).join('') || '<p>조건에 맞는 모델이 없습니다.</p>';
+  $('modelsList').innerHTML = (showAll ? list : list.slice(0,limit)).map(c => `<article class="model"><small class="eyebrow">MY${esc(c.year.slice(2))}</small><h3>${esc(c.name)}</h3><strong>${c.price.toLocaleString('ko-KR')}만원</strong><p>${esc(c.spec.slice(0,3).join(' · '))}</p>${promoSummaryLine(promoOf(c)) ? `<p class="model-promo">${esc(promoSummaryLine(promoOf(c)))}</p>` : ''}<details><summary>상세 제원</summary><p>${c.spec.slice(3).map((v,i)=>esc(['배기량','최고출력','최대토크','배터리 셀','배터리 용량','변속기'][i]||'')+' '+esc(v)).join('<br>')}</p></details><button class="btn" type="button" data-car="${cars.indexOf(c)}">견적 계산 ↗</button></article>`).join('') || '<p>조건에 맞는 모델이 없습니다.</p>';
   $('more').hidden = Boolean(showAll) || list.length <= limit;
 }
 
@@ -344,8 +357,94 @@ for (const key of Object.keys(photos)) {
     }
   });
 }
+
+function updatePromoUI() {
+  const car = selectedCar(), pr = promoOf(car);
+  const box = $('promoAppliedBox'), checks = $('promoCheckboxes');
+  if (!car || !pr) {
+    box.hidden = true;
+    checks.hidden = true;
+    return;
+  }
+  const lines = [];
+  if (pr.cashPct) lines.push('기본 현금 할인 ' + pr.cashPct + '%');
+  else if (pr.cashWon) lines.push('기본 현금 할인 ' + fmt(pr.cashWon));
+  if (pr.mbmPct) lines.push('MBM 금융 추가 할인 +' + pr.mbmPct + '% (일반할부/JC 이용 시)');
+  if (pr.zeroInterest) lines.push(pr.zeroInterest);
+  if (pr.if60 !== null && pr.if60 !== undefined) lines.push('일반할부(IF 60개월·선수30%) 기준 연 ' + pr.if60 + '%');
+  if (pr.ew) lines.push(pr.ew);
+  if (pr.extra) lines.push(pr.extra);
+  if (lines.length) {
+    box.innerHTML = '<strong>12월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
+    box.hidden = false;
+  } else {
+    box.hidden = true;
+  }
+  checks.hidden = false;
+  $('chkRetentionWrap').hidden = !pr.retentionPct;
+  $('chkRetentionLabel').textContent = '벤츠 재구매 고객 (Cash Retention +' + pr.retentionPct + '%)';
+  const tradePct = (pr.sSpecial && $('chkSSpecial').checked) ? 3 : pr.tradeInPct;
+  $('chkTradeInWrap').hidden = !pr.tradeInPct;
+  $('chkTradeInLabel').textContent = '기존 벤츠 매각 (Trade-in +' + tradePct + '%)';
+  $('chkSSpecialWrap').hidden = !pr.sSpecial;
+  $('chkConquestWrap').hidden = !pr.conquestPct;
+  $('chkConquestLabel').textContent = '타사 프리미엄 보유 (Conquest +' + pr.conquestPct + '% · 재구매와 중복 불가)';
+  $('resetAutoDiscount').hidden = autoDiscount;
+}
+
+function applyAutoDiscount(force = false) {
+  if (!autoDiscount && !force) return;
+  autoDiscount = true;
+  const car = selectedCar(), pr = promoOf(car);
+  if (!car || !pr) return;
+  const pay = $('pay').value;
+  let pctSum = pr.cashPct || 0;
+  let wonSum = pr.cashWon || 0;
+  if (pay !== 'cash' && pr.mbmPct) pctSum += pr.mbmPct;
+  if ($('chkRetention').checked && pr.retentionPct) pctSum += pr.retentionPct;
+  if (pr.sSpecial && $('chkSSpecial').checked) {
+    pctSum += 4; // 취득세 지원 +4%
+    if ($('chkTradeIn').checked) pctSum += 3;
+  } else if ($('chkTradeIn').checked && pr.tradeInPct) {
+    pctSum += pr.tradeInPct;
+  }
+  if ($('chkConquest').checked && pr.conquestPct) pctSum += pr.conquestPct;
+
+  if (wonSum && !pctSum) {
+    $('discountMode').value = 'amount';
+    priorDiscountMode = 'amount';
+    $('discountAmount').value = wonSum.toLocaleString('ko-KR');
+  } else {
+    $('discountMode').value = 'percent';
+    priorDiscountMode = 'percent';
+    const total = car.price * 10000;
+    const totalPct = pctSum + (wonSum && total ? (wonSum / total * 100) : 0);
+    $('discount').value = String(Number(totalPct.toFixed(2)));
+  }
+  $('resetAutoDiscount').hidden = true;
+}
+
+function applyZeroInterestDefaults() {
+  const pr = promoOf();
+  if ($('pay').value !== 'mbm-jc' || !pr) return;
+  if (pr.sSpecial && $('chkSSpecial').checked) {
+    $('jcCustomer').value = 'retention';
+    $('months').value = '24';
+    return;
+  }
+  const z = pr.zeroInterest || '';
+  if (z.includes('선수 75%')) {
+    $('down').value = '75';
+    $('months').value = '24';
+  } else if (z.includes('선수 65%')) {
+    $('down').value = '65';
+    $('months').value = '24';
+  }
+}
+
 function calc() {
   refreshJC();
+  updatePromoUI();
   const car = selectedCar();
   const loan = $('pay').value !== 'cash';
   $('jcCustomerField').hidden = $('pay').value !== 'mbm-jc';
@@ -426,8 +525,12 @@ $('modelsList').onclick = e => {
   const b = e.target.closest('button[data-car]');
   if (!b) return;
   const changed = $('car').value !== b.dataset.car;
-  if (changed) clearColors();
+  if (changed) {
+    clearColors();
+    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = false;
+  }
   $('car').value = b.dataset.car;
+  applyAutoDiscount(true);
   syncRate(changed);
   calc();
   if (location.hash !== '#estimate') history.replaceState(history.state,'','#estimate');
@@ -437,11 +540,41 @@ $('modelsList').onclick = e => {
 $('discountMode').addEventListener('change',changeDiscountMode);
 $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 'unset' : 'manual'; rateInfo = ''; calc(); });
 ['car','pay','discount','discountAmount','down','months','jcCustomer'].forEach(id => $(id).addEventListener('input', () => {
-  if (id === 'car') clearColors();
-  if (id === 'pay') setTerms();
+  if (id === 'car') {
+    clearColors();
+    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = false;
+    applyAutoDiscount(true);
+  }
+  if (id === 'pay') {
+    setTerms();
+    applyZeroInterestDefaults();
+    applyAutoDiscount();
+  }
+  if (id === 'discount' || id === 'discountAmount') {
+    autoDiscount = false;
+  }
   syncRate(true);
   calc();
 }));
+['chkRetention','chkTradeIn','chkSSpecial','chkConquest'].forEach(id => $(id).addEventListener('change', () => {
+  if (id === 'chkConquest' && $('chkConquest').checked) {
+    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = false;
+  } else if (id !== 'chkConquest' && $(id).checked) {
+    $('chkConquest').checked = false;
+  }
+  if (id === 'chkSSpecial' && $('chkSSpecial').checked) {
+    $('chkRetention').checked = true;
+  }
+  applyZeroInterestDefaults();
+  applyAutoDiscount();
+  syncRate(true);
+  calc();
+}));
+$('resetAutoDiscount').onclick = () => {
+  applyAutoDiscount(true);
+  syncRate(true);
+  calc();
+};
 for (const id of ['exterior','interior','exteriorOther','interiorOther']) {
   $(id).addEventListener('input',() => {
     if (id.startsWith('exterior')) {
@@ -509,4 +642,13 @@ loadJSON('finance.json').then(f => {
 loadJSON('promotion.json').then(p => {
   if (p.month) $('promoTitle').textContent = p.month + ' 구매 혜택';
   if (p.message) $('promoText').textContent = p.message;
+  if (p.models && typeof p.models === 'object') {
+    promoModels = p.models;
+    if (cars.length) {
+      render();
+      applyAutoDiscount();
+      syncRate(true);
+      calc();
+    }
+  }
 }).catch(() => {});
