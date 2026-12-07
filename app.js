@@ -19,12 +19,16 @@ const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) =
 let cars = [], limit = 12, brand = 'benz', rates = [], localRates = [], publicJC = [], localJC = [], rateMode = 'unset', rateInfo = '';
 let promoModels = {}, autoDiscount = true;
 const promoOf = (car=selectedCar()) => car ? (promoModels[car.year + '|' + car.name] || null) : null;
-function promoSummaryLine(pr) {
+function promoSummaryLine(pr, car) {
   if (!pr) return '';
   const parts = [];
+  if (car) {
+    const max = promoMaxInfo(car, pr);
+    if (max.pct > 0) parts.push('최대 ' + pctText(max.pct));
+  }
   if (pr.cashPct) parts.push('현금 ' + pr.cashPct + '%');
   else if (pr.cashWon) parts.push('현금 ' + (pr.cashWon/10000).toLocaleString('ko-KR') + '만원');
-  if (pr.mbmPct) parts.push('MBM +' + pr.mbmPct + '%');
+  if (pr.mbmPct) parts.push('MBM 금융 +' + pr.mbmPct + '%');
   if (pr.zeroInterest) parts.push('무이자 0%');
   else if (pr.jc) parts.push('JC 저금리');
   if (pr.ew) parts.push('보증연장');
@@ -49,7 +53,7 @@ function render() {
     (!type || c.spec[0].includes(type)));
   const showAll = Boolean(modelClass) || /^(gle|gls)(?:\s*\d.*)?$/i.test(query.trim());
   $('count').textContent = list.length + '개 모델';
-  $('modelsList').innerHTML = (showAll ? list : list.slice(0,limit)).map(c => `<article class="model"><small class="eyebrow">MY${esc(c.year.slice(2))}</small><h3>${esc(c.name)}</h3><strong>${c.price.toLocaleString('ko-KR')}만원</strong><p>${esc(c.spec.slice(0,3).join(' · '))}</p>${promoSummaryLine(promoOf(c)) ? `<p class="model-promo">${esc(promoSummaryLine(promoOf(c)))}</p>` : ''}<details><summary>상세 제원</summary><p>${c.spec.slice(3).map((v,i)=>esc(['배기량','최고출력','최대토크','배터리 셀','배터리 용량','변속기'][i]||'')+' '+esc(v)).join('<br>')}</p></details><button class="btn" type="button" data-car="${cars.indexOf(c)}">견적 계산 ↗</button></article>`).join('') || '<p>조건에 맞는 모델이 없습니다.</p>';
+  $('modelsList').innerHTML = (showAll ? list : list.slice(0,limit)).map(c => `<article class="model"><small class="eyebrow">MY${esc(c.year.slice(2))}</small><h3>${esc(c.name)}</h3><strong>${c.price.toLocaleString('ko-KR')}만원</strong><p>${esc(c.spec.slice(0,3).join(' · '))}</p>${promoSummaryLine(promoOf(c), c) ? `<p class="model-promo">${esc(promoSummaryLine(promoOf(c), c))}</p>` : ''}<details><summary>상세 제원</summary><p>${c.spec.slice(3).map((v,i)=>esc(['배기량','최고출력','최대토크','배터리 셀','배터리 용량','변속기'][i]||'')+' '+esc(v)).join('<br>')}</p></details><button class="btn" type="button" data-car="${cars.indexOf(c)}">견적 계산 ↗</button></article>`).join('') || '<p>조건에 맞는 모델이 없습니다.</p>';
   $('more').hidden = Boolean(showAll) || list.length <= limit;
 }
 
@@ -183,6 +187,7 @@ function updatePromoUI() {
   if (pr.if60 !== null && pr.if60 !== undefined) lines.push('일반할부(IF 60개월·선수30%) 기준 연 ' + pr.if60 + '%');
   if (pr.ew) lines.push(pr.ew);
   if (pr.extra) lines.push(pr.extra);
+  lines.push('계약 후 7일 이내 입금 시 ' + (isTEVModel(car) ? '골프백' : '보스턴백 또는 캠핑용 의자') + ' 증정');
   if (lines.length) {
     box.innerHTML = '<strong>12월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
     box.hidden = false;
@@ -421,78 +426,119 @@ loadJSON('promotion.json').then(p => {
   }
 }).catch(() => {});
 
-/* ===== 2차 업그레이드 : 12월 판매조건 한눈에 보기 ===== */
+/* ===== 3차 업그레이드 : 12월 전차종 판매조건 · 금융할인 강조 ===== */
 const KAKAO_URL = 'https://open.kakao.com/o/sPaZvFyh';
-const promoTableModels = [
-  {year:'2026', name:'C 200 AMG Line Special Edition'},
-  {year:'2026', name:'E 200 Exclusive'},
-  {year:'2026', name:'E 300 4MATIC AMG Line'},
-  {year:'2027', name:'E 200 Exclusive'},
-  {year:'2027', name:'GLC 300 4MATIC'},
-  {year:'2027', name:'GLC 300 4MATIC Coupé'},
-  {year:'2026', name:'GLE 350 4MATIC'},
-  {year:'2026', name:'GLS 450 4MATIC AMG Line'},
-  {year:'2027', name:'S 450 4MATIC'},
-  {year:'2027', name:'GLC 300 4MATIC electric AMG Line (Launch Edition)'}
-];
-function findCarIndex(model) {
-  const exact = cars.findIndex(c => c.year === model.year && c.name === model.name);
-  if (exact >= 0) return exact;
-  return cars.findIndex(c => c.year === model.year && compact(c.name).startsWith(compact(model.name)));
+function pctText(n) {
+  return (Math.round(n * 10) / 10).toLocaleString('ko-KR', {maximumFractionDigits:1}) + '%';
 }
-function promoMaxPct(pr) {
-  if (!pr) return 0;
-  return (pr.cashPct || 0) + (pr.mbmPct || 0) + (pr.retentionPct || 0) + (pr.conquestPct || 0) +
-    (pr.sSpecial ? (pr.tradeInPct || 3) : (pr.tradeInPct || 0));
+function manText(won) {
+  return Math.round(won / 10000).toLocaleString('ko-KR') + '만원';
 }
-function promoMaxAmount(car, pr) {
-  if (!pr) return 0;
+function isTEVModel(car) {
+  return brandOf(car) !== 'benz' || classOf(car) === 'S';
+}
+function promoMaxInfo(car, pr) {
   const total = car.price * 10000;
-  const pctAmount = Math.round(total * promoMaxPct(pr) / 100);
-  return Math.min(total, pctAmount + (pr.cashPct ? 0 : (pr.cashWon || 0)));
+  const cashPct = pr.cashPct || (pr.cashWon && total ? pr.cashWon / total * 100 : 0);
+  const pct = cashPct + (pr.mbmPct || 0);
+  return {pct, amount: Math.min(total, Math.round(total * pct / 100))};
 }
-function promoBenefitChips(pr) {
-  const chips = [];
-  const add = (text, hot) => { if (text) chips.push({text, hot: !!hot}); };
-  if (pr.zeroInterest) add(pr.zeroInterest, true);
-  if (pr.mbmPct) add('MBM 금융 +' + pr.mbmPct + '%');
-  if (pr.cashPct) add('현금 ' + pr.cashPct + '%');
-  else if (pr.cashWon) add('현금 ' + (pr.cashWon / 10000).toLocaleString('ko-KR') + '만원');
+const promoCatDefs = [
+  {key:'all', label:'전체', test:() => true},
+  {key:'sedan', label:'세단·해치백', test:c => c.spec[0] === '세단' || c.spec[0] === '해치백'},
+  {key:'suv', label:'SUV·MPV', test:c => /SUV|MPV/.test(c.spec[0])},
+  {key:'coupe', label:'쿠페·오픈카', test:c => ['쿠페','카브리올레','로드스터'].includes(c.spec[0])},
+  {key:'ev', label:'전기차', test:c => c.spec[1] === '전기'},
+  {key:'amg', label:'AMG·마이바흐', test:c => brandOf(c) !== 'benz'}
+];
+let promoCat = 'all', promoQuery = '', promoYear = '', promoToolsWired = false;
+function promoCars() {
+  const order = code => classOrder.includes(code) ? classOrder.indexOf(code) : 100;
+  return cars.filter(c => promoModels[c.year + '|' + c.name]).sort((a,b) =>
+    b.year.localeCompare(a.year) || order(classOf(a)) - order(classOf(b)) || a.price - b.price);
+}
+function promoFiltered() {
+  const def = promoCatDefs.find(d => d.key === promoCat) || promoCatDefs[0];
+  return promoCars().filter(c => def.test(c) && (!promoYear || c.year === promoYear) && matches(c.name, promoQuery));
+}
+function promoExtraChips(pr) {
+  const out = [];
+  const add = (text, hot, title) => { if (text) out.push({text, hot:!!hot, title:title || text}); };
+  if (pr.zeroInterest) add('무이자 할부 0%', true, pr.zeroInterest);
   if (pr.retentionPct) add('재구매 +' + pr.retentionPct + '%');
   if (pr.tradeInPct) add('트레이드인 +' + pr.tradeInPct + '%');
   if (pr.conquestPct) add('컨퀘스트 +' + pr.conquestPct + '%');
-  if (pr.ew) add(pr.ew);
-  if (pr.extra) add(pr.extra);
-  return chips;
+  if (pr.ew) add(pr.ew.length > 20 ? pr.ew.slice(0,20) + '…' : pr.ew, false, pr.ew);
+  if (pr.extra) add(pr.extra.length > 24 ? pr.extra.slice(0,24) + '…' : pr.extra, false, pr.extra);
+  return out;
+}
+function renderPromoToolbar() {
+  const box = $('promoTools');
+  if (!box || promoToolsWired) return;
+  box.innerHTML = '<div class="promo-tabs" role="tablist" aria-label="차종 분류">' +
+    promoCatDefs.map(d => '<button type="button" class="promo-tab" role="tab" data-cat="' + d.key +
+      '" aria-selected="' + (d.key === promoCat) + '">' + esc(d.label) + '<small data-count></small></button>').join('') +
+    '</div><div class="promo-filters"><input type="search" id="promoQuery" placeholder="차종 검색 (예: GLC, E 200)" aria-label="차종 검색" autocomplete="off">' +
+    '<select id="promoYear" aria-label="연식"><option value="">전체 연식</option><option value="2027">2027년형</option><option value="2026">2026년형</option></select></div>' +
+    '<p class="promo-count muted" id="promoCount" aria-live="polite"></p>';
+  box.addEventListener('click', e => {
+    const tab = e.target.closest('button[data-cat]');
+    if (!tab) return;
+    promoCat = tab.dataset.cat;
+    for (const b of box.querySelectorAll('.promo-tab')) b.setAttribute('aria-selected', String(b === tab));
+    renderPromoRows();
+  });
+  $('promoQuery').addEventListener('input', e => { promoQuery = e.target.value; renderPromoRows(); });
+  $('promoYear').addEventListener('change', e => { promoYear = e.target.value; renderPromoRows(); });
+  promoToolsWired = true;
+}
+function renderPromoRows() {
+  const box = $('promoSummary');
+  if (!box) return;
+  const all = promoCars(), list = promoFiltered();
+  for (const b of document.querySelectorAll('#promoTools .promo-tab')) {
+    const def = promoCatDefs.find(d => d.key === b.dataset.cat);
+    const small = b.querySelector('small');
+    if (def && small) small.textContent = all.filter(c => def.test(c) &&
+      (!promoYear || c.year === promoYear) && matches(c.name, promoQuery)).length;
+  }
+  const count = $('promoCount');
+  if (count) count.textContent = (!promoCat || promoCat === 'all') && !promoYear && !promoQuery ?
+    '전체 ' + list.length + '개 모델' : list.length + '개 모델 · 전체 ' + all.length + '개 중';
+  if (!list.length) {
+    box.innerHTML = '<p class="muted">조건에 맞는 차종이 없습니다. 검색어를 지우거나 다른 분류를 선택해 주세요.</p>';
+    return;
+  }
+  const body = list.map(car => {
+    const i = cars.indexOf(car), pr = promoModels[car.year + '|' + car.name] || {};
+    const max = promoMaxInfo(car, pr);
+    const cash = pr.cashPct ? '<span class="cash-mark">' + pr.cashPct + '%</span>' :
+      pr.cashWon ? '<span class="cash-mark">' + manText(pr.cashWon) + '</span>' : '<span class="promo-none">—</span>';
+    const mbm = pr.mbmPct ? '<span class="mbm-mark">MBM +' + pr.mbmPct + '%</span>' : '<span class="promo-none">—</span>';
+    const maxCell = max.pct > 0.01 ?
+      '<span class="promo-maxpct"><span class="maxpct-label">최대할인</span><b>' + pctText(max.pct) + '</b></span>' +
+      '<span class="promo-max-detail">할인액 ' + manText(max.amount) + ' · 최대할인가 ' + manText(car.price * 10000 - max.amount) + '</span>' :
+      '<span class="promo-none">—</span><span class="promo-max-detail">현금·금융 할인 없음</span>';
+    const chips = promoExtraChips(pr).map(c => '<span' + (c.hot ? ' class="hot"' : '') + ' title="' + esc(c.title) + '">' + esc(c.text) + '</span>').join('');
+    return '<tr data-car="' + i + '"><th scope="row"><button type="button" class="promo-link" data-car="' + i + '">' + esc(car.year) + ' ' + esc(car.name) + '</button>' +
+      '<small class="promo-class">' + esc(car.spec[0]) + ' · ' + esc(car.spec[1]) + '</small></th>' +
+      '<td data-label="정상가"><span class="promo-price">' + car.price.toLocaleString('ko-KR') + '만원</span></td>' +
+      '<td data-label="현금 할인">' + cash + '</td>' +
+      '<td data-label="MBM 금융">' + mbm + '</td>' +
+      '<td data-label="최대 할인">' + maxCell + '</td>' +
+      '<td data-label="추가 혜택"><span class="chips">' + (chips || '<span class="promo-none">상담 시 안내</span>') + '</span></td></tr>';
+  }).join('');
+  box.innerHTML = '<p class="promo-caption">2026년 12월 전 차종 판매조건 · 모델을 누르면 견적 계산기로 이동합니다 · MBM 금융 할인은 일반할부·MBM JC 이용 시 적용</p>' +
+    '<div class="promo-table-wrap"><table class="promo-table" aria-label="2026년 12월 전 차종 판매조건">' +
+    '<thead><tr><th scope="col">모델</th><th scope="col">정상가</th><th scope="col">현금 할인</th><th scope="col">MBM 금융 할인</th><th scope="col">최대 할인</th><th scope="col">추가 혜택</th></tr></thead>' +
+    '<tbody>' + body + '</tbody></table></div>';
 }
 function renderPromoTable() {
   const box = $('promoSummary');
   if (!box) return;
   if (!cars.length || !Object.keys(promoModels).length) return;
-  const rows = promoTableModels.map(findCarIndex).filter(i => i >= 0);
-  if (!rows.length) {
-    box.innerHTML = '<p class="muted">12월 판매조건 표를 표시할 수 없습니다. 상담 시 조건을 확인해 드립니다.</p>';
-    return;
-  }
-  const body = rows.map(i => {
-    const car = cars[i], pr = promoOf(car);
-    if (!pr) return '';
-    const cash = pr.cashPct ? pr.cashPct + '%' : pr.cashWon ? (pr.cashWon / 10000).toLocaleString('ko-KR') + '만원' : '—';
-    const maxWon = promoMaxAmount(car, pr);
-    const maxMan = Math.round((car.price * 10000 - maxWon) / 10000);
-    const chips = promoBenefitChips(pr).map(c => `<span${c.hot ? ' class="hot"' : ''}>${esc(c.text)}</span>`).join('');
-    return `<tr data-car="${i}"><th scope="row"><button type="button" class="promo-link" data-car="${i}">${esc(car.year)} ${esc(car.name)}</button>` +
-      `<small class="promo-class">${esc(car.spec[0])}</small></th>` +
-      `<td data-label="정상가"><span class="promo-price">${car.price.toLocaleString('ko-KR')}만원</span></td>` +
-      `<td data-label="현금 할인">${cash}</td>` +
-      `<td data-label="최대 할인가"><span class="promo-max">${maxMan.toLocaleString('ko-KR')}만원` +
-      `<small>최대 ${Math.round(maxWon / 10000).toLocaleString('ko-KR')}만원 할인</small></span></td>` +
-      `<td data-label="핵심 혜택"><span class="chips">${chips || '상담 시 안내'}</span></td></tr>`;
-  }).join('');
-  box.innerHTML = `<p class="promo-caption">2026년 12월 대표 모델 판매조건 · 모델을 누르면 견적 계산기로 이동합니다</p>` +
-    `<div class="promo-table-wrap"><table class="promo-table" aria-label="2026년 12월 대표 모델 판매조건">` +
-    `<thead><tr><th scope="col">모델</th><th scope="col">정상가</th><th scope="col">현금 할인</th>` +
-    `<th scope="col">최대 할인가</th><th scope="col">핵심 혜택</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  renderPromoToolbar();
+  renderPromoRows();
 }
 $('promoSummary').addEventListener('click', e => {
   const row = e.target.closest('[data-car]');
