@@ -302,7 +302,9 @@ function init(data) {
   cars = data;
   updateClasses();
   $('car').innerHTML = cars.map((c,i) => `<option value="${i}">${esc(c.year)} ${esc(c.name)}</option>`).join('');
+  $('bookCar').innerHTML = '<option value="">선택 안 함</option>' + cars.map((c,i) => `<option value="${i}">${esc(c.year)} ${esc(c.name)}</option>`).join('');
   render();
+  renderPromoTable();
   syncRate();
   calc();
 }
@@ -329,21 +331,25 @@ $('modelClass').addEventListener('change', () => {
   render();
 }));
 $('more').onclick = () => { limit += 12; render(); };
-$('modelsList').onclick = e => {
-  const b = e.target.closest('button[data-car]');
-  if (!b) return;
-  const changed = $('car').value !== b.dataset.car;
+function selectCarIndex(index) {
+  if (!Number.isInteger(index) || index < 0 || index >= cars.length) return;
+  const changed = $('car').value !== String(index);
   if (changed) {
     clearColors();
     $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = false;
   }
-  $('car').value = b.dataset.car;
+  $('car').value = String(index);
   applyAutoDiscount(true);
   syncRate(changed);
   calc();
   if (location.hash !== '#estimate') history.replaceState(history.state,'','#estimate');
   $('estimateTitle').focus({preventScroll:true});
   $('estimate').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+}
+$('modelsList').onclick = e => {
+  const b = e.target.closest('button[data-car]');
+  if (!b) return;
+  selectCarIndex(Number(b.dataset.car));
 };
 $('discountMode').addEventListener('change',changeDiscountMode);
 $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 'unset' : 'manual'; rateInfo = ''; calc(); });
@@ -405,6 +411,7 @@ loadJSON('promotion.json').then(p => {
   if (p.message) $('promoText').textContent = p.message;
   if (p.models && typeof p.models === 'object') {
     promoModels = p.models;
+    renderPromoTable();
     if (cars.length) {
       render();
       applyAutoDiscount();
@@ -413,3 +420,168 @@ loadJSON('promotion.json').then(p => {
     }
   }
 }).catch(() => {});
+
+/* ===== 2차 업그레이드 : 12월 판매조건 한눈에 보기 ===== */
+const KAKAO_URL = 'https://open.kakao.com/o/sPaZvFyh';
+const promoTableModels = [
+  {year:'2026', name:'C 200 AMG Line Special Edition'},
+  {year:'2026', name:'E 200 Exclusive'},
+  {year:'2026', name:'E 300 4MATIC AMG Line'},
+  {year:'2027', name:'E 200 Exclusive'},
+  {year:'2027', name:'GLC 300 4MATIC'},
+  {year:'2027', name:'GLC 300 4MATIC Coupé'},
+  {year:'2026', name:'GLE 350 4MATIC'},
+  {year:'2026', name:'GLS 450 4MATIC AMG Line'},
+  {year:'2027', name:'S 450 4MATIC'},
+  {year:'2027', name:'GLC 300 4MATIC electric AMG Line (Launch Edition)'}
+];
+function findCarIndex(model) {
+  const exact = cars.findIndex(c => c.year === model.year && c.name === model.name);
+  if (exact >= 0) return exact;
+  return cars.findIndex(c => c.year === model.year && compact(c.name).startsWith(compact(model.name)));
+}
+function promoMaxPct(pr) {
+  if (!pr) return 0;
+  return (pr.cashPct || 0) + (pr.mbmPct || 0) + (pr.retentionPct || 0) + (pr.conquestPct || 0) +
+    (pr.sSpecial ? (pr.tradeInPct || 3) : (pr.tradeInPct || 0));
+}
+function promoMaxAmount(car, pr) {
+  if (!pr) return 0;
+  const total = car.price * 10000;
+  const pctAmount = Math.round(total * promoMaxPct(pr) / 100);
+  return Math.min(total, pctAmount + (pr.cashPct ? 0 : (pr.cashWon || 0)));
+}
+function promoBenefitChips(pr) {
+  const chips = [];
+  const add = (text, hot) => { if (text) chips.push({text, hot: !!hot}); };
+  if (pr.zeroInterest) add(pr.zeroInterest, true);
+  if (pr.mbmPct) add('MBM 금융 +' + pr.mbmPct + '%');
+  if (pr.cashPct) add('현금 ' + pr.cashPct + '%');
+  else if (pr.cashWon) add('현금 ' + (pr.cashWon / 10000).toLocaleString('ko-KR') + '만원');
+  if (pr.retentionPct) add('재구매 +' + pr.retentionPct + '%');
+  if (pr.tradeInPct) add('트레이드인 +' + pr.tradeInPct + '%');
+  if (pr.conquestPct) add('컨퀘스트 +' + pr.conquestPct + '%');
+  if (pr.ew) add(pr.ew);
+  if (pr.extra) add(pr.extra);
+  return chips;
+}
+function renderPromoTable() {
+  const box = $('promoSummary');
+  if (!box) return;
+  if (!cars.length || !Object.keys(promoModels).length) return;
+  const rows = promoTableModels.map(findCarIndex).filter(i => i >= 0);
+  if (!rows.length) {
+    box.innerHTML = '<p class="muted">12월 판매조건 표를 표시할 수 없습니다. 상담 시 조건을 확인해 드립니다.</p>';
+    return;
+  }
+  const body = rows.map(i => {
+    const car = cars[i], pr = promoOf(car);
+    if (!pr) return '';
+    const cash = pr.cashPct ? pr.cashPct + '%' : pr.cashWon ? (pr.cashWon / 10000).toLocaleString('ko-KR') + '만원' : '—';
+    const maxWon = promoMaxAmount(car, pr);
+    const maxMan = Math.round((car.price * 10000 - maxWon) / 10000);
+    const chips = promoBenefitChips(pr).map(c => `<span${c.hot ? ' class="hot"' : ''}>${esc(c.text)}</span>`).join('');
+    return `<tr data-car="${i}"><th scope="row"><button type="button" class="promo-link" data-car="${i}">${esc(car.year)} ${esc(car.name)}</button>` +
+      `<small class="promo-class">${esc(car.spec[0])}</small></th>` +
+      `<td data-label="정상가"><span class="promo-price">${car.price.toLocaleString('ko-KR')}만원</span></td>` +
+      `<td data-label="현금 할인">${cash}</td>` +
+      `<td data-label="최대 할인가"><span class="promo-max">${maxMan.toLocaleString('ko-KR')}만원` +
+      `<small>최대 ${(maxWon / 10000).toLocaleString('ko-KR')}만원 할인</small></span></td>` +
+      `<td data-label="핵심 혜택"><span class="chips">${chips || '상담 시 안내'}</span></td></tr>`;
+  }).join('');
+  box.innerHTML = `<div class="promo-table-wrap"><table class="promo-table">` +
+    `<caption>2026년 12월 대표 모델 판매조건 · 모델을 누르면 견적 계산기로 이동합니다</caption>` +
+    `<thead><tr><th scope="col">모델</th><th scope="col">정상가</th><th scope="col">현금 할인</th>` +
+    `<th scope="col">최대 할인가</th><th scope="col">핵심 혜택</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+$('promoSummary').addEventListener('click', e => {
+  const row = e.target.closest('[data-car]');
+  if (!row) return;
+  selectCarIndex(Number(row.dataset.car));
+});
+
+/* ===== 2차 업그레이드 : 방문 상담 예약 폼 ===== */
+const BOOKING_TEL = '01071305788';
+function bookingMaxDate() {
+  const [y, m, d] = seoulDate().split('-').map(Number);
+  const last = new Date(Date.UTC(y, m + 2, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m + 1, Math.min(d, last))).toISOString().slice(0, 10);
+}
+function bookingInfo() {
+  const purpose = $('bookPurpose').value;
+  const date = $('bookDate').value;
+  const time = $('bookTime').value;
+  const name = $('bookName').value.trim();
+  const phone = $('bookPhone').value.trim();
+  const carIndex = $('bookCar').value;
+  const note = $('bookNote').value.trim();
+  const car = carIndex === '' ? null : cars[Number(carIndex)];
+  const min = seoulDate(), max = bookingMaxDate();
+  let error = '';
+  if (!date) error = '방문 날짜를 선택해 주세요.';
+  else if (date < min || date > max) error = '방문 날짜는 오늘부터 2개월 이내로 선택해 주세요.';
+  else if (!name) error = '성함을 입력해 주세요.';
+  else if (name.length > 40) error = '성함은 40자 이내로 입력해 주세요.';
+  else if (phone && !/^[0-9+\-() ]{7,20}$/.test(phone)) error = '연락처를 숫자로 다시 확인해 주세요.';
+  const lines = ['[방문 상담 예약 요청]', '방문 목적: ' + purpose, '희망 일시: ' + date + ' ' + time, '성함: ' + name];
+  if (phone) lines.push('연락처: ' + phone);
+  if (car) lines.push('관심 차종: ' + car.year + ' ' + car.name);
+  if (note) lines.push('요청사항: ' + note.slice(0, 300));
+  lines.push('보낸 곳: 판다벤츠 홈페이지 (pandabenz-jpg.github.io)');
+  return {ok: !error, error, text: lines.join('\n')};
+}
+function bookingStatus(message, isError) {
+  const el = $('bookStatus');
+  el.textContent = message || '';
+  el.classList.toggle('booking-error', !!isError);
+}
+function refreshBookingLink() {
+  const info = bookingInfo();
+  $('bookSms').href = 'sms:' + BOOKING_TEL + '?body=' + encodeURIComponent(info.ok ? info.text : '');
+}
+$('bookDate').min = seoulDate();
+$('bookDate').max = bookingMaxDate();
+['bookPurpose','bookDate','bookTime','bookName','bookPhone','bookCar','bookNote'].forEach(id => {
+  $(id).addEventListener('input', () => { bookingStatus('', false); refreshBookingLink(); });
+});
+$('bookSms').addEventListener('click', e => {
+  e.preventDefault();
+  const info = bookingInfo();
+  if (!info.ok) { bookingStatus(info.error, true); return; }
+  bookingStatus('문자 앱으로 예약 내용을 전달합니다. 전송 버튼을 눌러 주세요.', false);
+  location.href = 'sms:' + BOOKING_TEL + '?body=' + encodeURIComponent(info.text);
+});
+$('bookKakao').addEventListener('click', () => {
+  const info = bookingInfo();
+  if (!info.ok) { bookingStatus(info.error, true); return; }
+  $('bookCopyBox').hidden = true;
+  window.open(KAKAO_URL, '_blank', 'noopener');
+  bookingStatus('예약 내용을 복사했습니다. 열린 오픈카톡 1:1 대화창에 붙여넣기(Ctrl+V)해 주세요.', false);
+  const fail = () => {
+    $('bookCopyText').value = info.text;
+    $('bookCopyBox').hidden = false;
+    $('bookCopyText').focus();
+    $('bookCopyText').select();
+    bookingStatus('자동 복사가 되지 않았습니다. 아래 내용을 직접 복사해 오픈카톡 대화창에 붙여넣어 주세요.', true);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(info.text).catch(fail);
+  } else {
+    fail();
+  }
+});
+$('bookCopyAgain').addEventListener('click', () => {
+  const info = bookingInfo();
+  if (!info.ok) { bookingStatus(info.error, true); return; }
+  $('bookCopyText').value = info.text;
+  $('bookCopyText').focus();
+  $('bookCopyText').select();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(info.text).then(
+      () => bookingStatus('예약 내용을 다시 복사했습니다.', false),
+      () => bookingStatus('복사가 되지 않으면 선택된 내용을 직접 복사해 주세요.', true));
+  } else {
+    bookingStatus('선택된 내용을 직접 복사해 주세요.', false);
+  }
+});
+refreshBookingLink();
