@@ -310,6 +310,7 @@ function init(data) {
   $('bookCar').innerHTML = '<option value="">선택 안 함</option>' + cars.map((c,i) => `<option value="${i}">${esc(c.year)} ${esc(c.name)}</option>`).join('');
   render();
   renderPromoTable();
+  applyAutoDiscount(true);
   syncRate();
   calc();
 }
