@@ -489,8 +489,8 @@ function renderPromoTable() {
       `<small>최대 ${Math.round(maxWon / 10000).toLocaleString('ko-KR')}만원 할인</small></span></td>` +
       `<td data-label="핵심 혜택"><span class="chips">${chips || '상담 시 안내'}</span></td></tr>`;
   }).join('');
-  box.innerHTML = `<div class="promo-table-wrap"><table class="promo-table">` +
-    `<caption>2026년 12월 대표 모델 판매조건 · 모델을 누르면 견적 계산기로 이동합니다</caption>` +
+  box.innerHTML = `<p class="promo-caption">2026년 12월 대표 모델 판매조건 · 모델을 누르면 견적 계산기로 이동합니다</p>` +
+    `<div class="promo-table-wrap"><table class="promo-table" aria-label="2026년 12월 대표 모델 판매조건">` +
     `<thead><tr><th scope="col">모델</th><th scope="col">정상가</th><th scope="col">현금 할인</th>` +
     `<th scope="col">최대 할인가</th><th scope="col">핵심 혜택</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }

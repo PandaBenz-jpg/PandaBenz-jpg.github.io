@@ -3,7 +3,7 @@
 .promo-summary{margin:6px 0 16px}
 .promo-table-wrap{overflow-x:auto;border:1px solid #34363a;border-radius:4px;background:#151619}
 .promo-table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
-.promo-table caption{caption-side:top;text-align:left;padding:12px 14px 8px;font-size:12px;color:#aeb5bf}
+.promo-caption{margin:0 0 8px;font-size:12px;color:#aeb5bf}
 .promo-table th,.promo-table td{padding:11px 12px;border-bottom:1px solid #303236;text-align:left;vertical-align:middle}
 .promo-table thead th{font-size:11px;letter-spacing:1px;color:#aeb5bf;font-weight:bold;background:#1b1d20;white-space:nowrap}
 .promo-table tbody tr{cursor:pointer}
