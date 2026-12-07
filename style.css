@@ -40,6 +40,15 @@
 .review-bars b{white-space:nowrap;font-size:13px}
 .review-bars small{color:#aeb5bf;font-size:12px;text-align:right;white-space:nowrap}
 .booking-card{padding:24px 22px;background:#1b1d20;border:1px solid #34363a;border-radius:4px}
+.booking-hero{margin:0 0 18px}
+.booking-hero h3{margin:0 0 4px;font-size:18px;letter-spacing:-.3px}
+.booking-hero p{margin:0 0 12px}
+.booking-naver{display:block;width:100%;padding:16px 18px;font-size:16px;letter-spacing:-.2px}
+.booking-extra{margin:0 0 16px;border-top:1px solid #34363a;border-bottom:1px solid #34363a;padding:12px 0}
+.booking-extra summary{cursor:pointer;font-size:13px;color:#d6dde6}
+.booking-extra summary:hover{color:#fff}
+.booking-extra .booking-form{margin:14px 0 10px}
+.booking-extra p{margin:0;font-size:12px}
 .booking-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .booking-form label{display:block;font-size:13px;margin:0}
 .booking-form input,.booking-form select,.booking-form textarea{display:block;margin-top:6px}
@@ -76,6 +85,7 @@
 @media(max-width:700px){
   .mobilebar{gap:4px;padding:11px 8px;font-size:13px}
   .mobilebar a{flex:1;text-align:center;white-space:nowrap}
+  .mobilebar a.naver{color:#04883f}
   .contact-actions .btn,.promo-actions .btn{flex:1 1 150px}
 }
 @media print{

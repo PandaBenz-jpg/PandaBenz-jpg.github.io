@@ -547,7 +547,7 @@ $('promoSummary').addEventListener('click', e => {
   selectCarIndex(Number(row.dataset.car));
 });
 
-/* ===== 2차 업그레이드 : 방문 상담 예약 폼 ===== */
+/* ===== 방문 예약 : 네이버 예약 중심 개편 ===== */
 const BOOKING_TEL = '01071305788';
 function bookingMaxDate() {
   const [y, m, d] = seoulDate().split('-').map(Number);
@@ -555,55 +555,47 @@ function bookingMaxDate() {
   return new Date(Date.UTC(y, m + 1, Math.min(d, last))).toISOString().slice(0, 10);
 }
 function bookingInfo() {
-  const purpose = $('bookPurpose').value;
-  const date = $('bookDate').value;
-  const time = $('bookTime').value;
-  const name = $('bookName').value.trim();
-  const phone = $('bookPhone').value.trim();
-  const carIndex = $('bookCar').value;
-  const note = $('bookNote').value.trim();
+  const dateEl = $('bookDate'), purposeEl = $('bookPurpose'), carEl = $('bookCar'), noteEl = $('bookNote');
+  const date = dateEl ? dateEl.value : '';
+  const purpose = purposeEl ? purposeEl.value : '';
+  const carIndex = carEl ? carEl.value : '';
+  const note = noteEl ? noteEl.value.trim() : '';
   const car = carIndex === '' ? null : cars[Number(carIndex)];
   const min = seoulDate(), max = bookingMaxDate();
-  let error = '';
-  if (!date) error = '방문 날짜를 선택해 주세요.';
-  else if (date < min || date > max) error = '방문 날짜는 오늘부터 2개월 이내로 선택해 주세요.';
-  else if (!name) error = '성함을 입력해 주세요.';
-  else if (name.length > 40) error = '성함은 40자 이내로 입력해 주세요.';
-  else if (phone && !/^[0-9+\-() ]{7,20}$/.test(phone)) error = '연락처를 숫자로 다시 확인해 주세요.';
-  const lines = ['[방문 상담 예약 요청]', '방문 목적: ' + purpose, '희망 일시: ' + date + ' ' + time, '성함: ' + name];
-  if (phone) lines.push('연락처: ' + phone);
+  const lines = [];
+  if (date && date >= min && date <= max) lines.push('방문 희망일: ' + date);
+  if (purpose) lines.push('방문 목적: ' + purpose);
   if (car) lines.push('관심 차종: ' + car.year + ' ' + car.name);
   if (note) lines.push('요청사항: ' + note.slice(0, 300));
+  if (!lines.length) return {hasContent: false, text: ''};
+  lines.unshift('[방문 상담 문의]');
   lines.push('보낸 곳: 판다벤츠 홈페이지 (pandabenz-jpg.github.io)');
-  return {ok: !error, error, text: lines.join('\n')};
+  return {hasContent: true, text: lines.join('\n')};
 }
 function bookingStatus(message, isError) {
   const el = $('bookStatus');
+  if (!el) return;
   el.textContent = message || '';
   el.classList.toggle('booking-error', !!isError);
 }
-function refreshBookingLink() {
-  const info = bookingInfo();
-  $('bookSms').href = 'sms:' + BOOKING_TEL + '?body=' + encodeURIComponent(info.ok ? info.text : '');
+if ($('bookDate')) {
+  $('bookDate').min = seoulDate();
+  $('bookDate').max = bookingMaxDate();
 }
-$('bookDate').min = seoulDate();
-$('bookDate').max = bookingMaxDate();
-['bookPurpose','bookDate','bookTime','bookName','bookPhone','bookCar','bookNote'].forEach(id => {
-  $(id).addEventListener('input', () => { bookingStatus('', false); refreshBookingLink(); });
+['bookPurpose','bookDate','bookCar','bookNote'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('input', () => bookingStatus('', false));
 });
-$('bookSms').addEventListener('click', e => {
-  e.preventDefault();
+const bookKakaoBtn = $('bookKakao');
+if (bookKakaoBtn) bookKakaoBtn.addEventListener('click', () => {
   const info = bookingInfo();
-  if (!info.ok) { bookingStatus(info.error, true); return; }
-  bookingStatus('문자 앱으로 예약 내용을 전달합니다. 전송 버튼을 눌러 주세요.', false);
-  location.href = 'sms:' + BOOKING_TEL + '?body=' + encodeURIComponent(info.text);
-});
-$('bookKakao').addEventListener('click', () => {
-  const info = bookingInfo();
-  if (!info.ok) { bookingStatus(info.error, true); return; }
-  $('bookCopyBox').hidden = true;
+  if ($('bookCopyBox')) $('bookCopyBox').hidden = true;
   window.open(KAKAO_URL, '_blank', 'noopener');
-  bookingStatus('예약 내용을 복사했습니다. 열린 오픈카톡 1:1 대화창에 붙여넣기(Ctrl+V)해 주세요.', false);
+  if (!info.hasContent) {
+    bookingStatus('오픈카톡 1:1 대화창을 열었습니다. 위에 내용을 적어 두시면 다음부터 자동으로 복사됩니다.', false);
+    return;
+  }
+  bookingStatus('문의 내용을 복사했습니다. 열린 오픈카톡 대화창에 붙여넣기(Ctrl+V)해 주세요.', false);
   const fail = () => {
     $('bookCopyText').value = info.text;
     $('bookCopyBox').hidden = false;
@@ -617,18 +609,18 @@ $('bookKakao').addEventListener('click', () => {
     fail();
   }
 });
-$('bookCopyAgain').addEventListener('click', () => {
+const bookCopyAgainBtn = $('bookCopyAgain');
+if (bookCopyAgainBtn) bookCopyAgainBtn.addEventListener('click', () => {
   const info = bookingInfo();
-  if (!info.ok) { bookingStatus(info.error, true); return; }
+  if (!info.hasContent) { bookingStatus('먼저 오픈카톡으로 보낼 내용을 적어 주세요.', true); return; }
   $('bookCopyText').value = info.text;
   $('bookCopyText').focus();
   $('bookCopyText').select();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(info.text).then(
-      () => bookingStatus('예약 내용을 다시 복사했습니다.', false),
+      () => bookingStatus('문의 내용을 다시 복사했습니다.', false),
       () => bookingStatus('복사가 되지 않으면 선택된 내용을 직접 복사해 주세요.', true));
   } else {
     bookingStatus('선택된 내용을 직접 복사해 주세요.', false);
   }
 });
-refreshBookingLink();
