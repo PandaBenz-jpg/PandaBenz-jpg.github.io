@@ -149,3 +149,117 @@
   .promo-table td:nth-child(5){border-left:0;background:none}
   .promo-table .mbm-mark{font-size:11px}
 }
+
+/* ===== 4차 업그레이드 : 컬러 포인트 · 사은품 사진 · 대표 모델 요약 ===== */
+:root{
+  --gold:#d4af37;--gold-l:#e5c158;--gold-d:#a9822a;
+  --ice:#38bdf8;--ice-l:#bfe9ff;
+  --red:#ff4d4f;--red-d:#ef4444;--red-l:#ffb3b4;
+}
+.brand b{color:var(--gold-l)}
+.eyebrow{color:var(--gold-l)}
+.eyebrow::before{content:"";display:inline-block;width:15px;height:1px;margin-right:8px;vertical-align:middle;background:linear-gradient(90deg,var(--gold),rgba(212,175,55,0))}
+.quick small{color:var(--gold-l);letter-spacing:1.2px}
+.quick a{transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.quick a:hover{border-color:rgba(212,175,55,.65);background:#1e2124}
+.timeline b{color:var(--gold-l)}
+.review-bar i{background:linear-gradient(90deg,var(--gold-l),var(--gold))}
+.official-config{border-color:rgba(56,189,248,.35);background:linear-gradient(120deg,rgba(56,189,248,.08),rgba(0,0,0,0) 62%),#1b1d20}
+.official-config-photo{border-color:rgba(56,189,248,.3)}
+.btn{border-color:#5a6069;transition:border-color .18s ease,color .18s ease,box-shadow .18s ease,background .18s ease}
+.btn:hover,.btn:focus-visible{border-color:var(--gold-l);color:#fff;box-shadow:0 0 0 1px rgba(229,193,88,.2),0 8px 20px rgba(0,0,0,.32)}
+.btn.primary{background:linear-gradient(135deg,#f2d67e,#e5c158 45%,#cfa53c);color:#17140a;border-color:#e5c158;box-shadow:0 8px 22px rgba(212,175,55,.22)}
+.btn.primary:hover,.btn.primary:focus-visible{background:linear-gradient(135deg,#ffe49a,#f0cd6a 45%,#d9b046);color:#17140a;box-shadow:0 10px 26px rgba(212,175,55,.3)}
+.btn.primary:focus-visible,.btn:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
+main>section:not(.hero):not(.quick){position:relative}
+main>section:not(.hero):not(.quick)::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(212,175,55,.7),rgba(56,189,248,.38) 45%,rgba(255,77,79,.35) 72%,rgba(255,77,79,0))}
+main>section:not(.hero):not(.quick) h2{position:relative;padding-bottom:14px;margin-bottom:20px}
+main>section:not(.hero):not(.quick) h2::after{content:"";position:absolute;left:0;bottom:0;width:56px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--gold-l),var(--gold) 55%,rgba(212,175,55,0))}
+.panel{border-top-color:rgba(212,175,55,.3);border-bottom-color:rgba(56,189,248,.22)}
+
+/* 사은품 배너 */
+.gift-banner{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:20px 0 22px;padding:20px 22px;border:1px solid rgba(212,175,55,.55);border-radius:8px;background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(56,189,248,.05) 48%,rgba(255,77,79,.1)),#151619;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 16px 40px rgba(0,0,0,.45)}
+.gift-head{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:16px}
+.gift-stamp{width:92px;height:92px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:radial-gradient(circle at 32% 26%,#ff8a80,#e0262a 62%,#b3121a);color:#fff;outline:1px dashed rgba(255,255,255,.55);outline-offset:-7px;box-shadow:0 10px 26px rgba(224,38,42,.38)}
+.gift-stamp b{font-size:32px;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.gift-stamp span{font-size:10px;line-height:1.2}
+.gift-copy{min-width:0}
+.gift-title{display:block;font-size:18px;margin:0 0 5px;line-height:1.4;color:#fff}
+.gift-title b{border-bottom:2px solid var(--gold-l);padding-bottom:1px}
+.gift-sub{margin:0;font-size:12.5px;line-height:1.5;color:#c2c8d0}
+.gift-sub b{color:#fff}
+.gift-groups{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gift-group{padding:12px;border:1px solid #33373d;border-radius:8px;background:rgba(255,255,255,.025)}
+.gift-group.is-tev{border-color:rgba(56,189,248,.45);background:linear-gradient(180deg,rgba(56,189,248,.1),rgba(255,255,255,.015))}
+.gift-group-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin:0 0 10px}
+.gift-tag{border-color:rgba(212,175,55,.6);color:var(--gold-l);background:rgba(212,175,55,.08)}
+.gift-tag.tev{background:rgba(56,189,248,.16);color:var(--ice-l);border-color:rgba(56,189,248,.75);box-shadow:0 0 12px rgba(56,189,248,.18)}
+.gift-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gift-photo{margin:0;display:flex;flex-direction:column;gap:6px}
+.gift-photo-frame{display:grid;place-items:center;height:110px;padding:8px;border-radius:7px;background:#f7f8fa;border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.gift-photo-frame img{display:block;max-width:100%;max-height:94px;width:auto;height:auto;object-fit:contain}
+.gift-photo figcaption{font-size:12.5px;font-weight:bold;color:#fff;line-height:1.35}
+.gift-photo figcaption small{display:block;margin-top:2px;font-size:11px;font-weight:normal;color:#a4acb6}
+
+/* 대표 모델 표 · 전차종 접기 */
+.promo-caption{color:#a4acb6}
+.promo-caption b{color:#fff}
+.promo-table thead th{color:var(--gold-l);letter-spacing:1.3px}
+.promo-table thead th:nth-child(5){color:var(--red-l);background:#1c1c1f}
+.promo-table td:nth-child(5){border-left:1px solid rgba(255,77,79,.38);background:linear-gradient(90deg,rgba(255,77,79,.13),rgba(255,77,79,.02) 75%),#171a1d}
+.promo-maxpct .maxpct-label{color:var(--red-l)}
+.promo-maxpct b{font-size:26px;color:var(--red);text-shadow:0 0 20px rgba(255,77,79,.32);font-variant-numeric:tabular-nums}
+.promo-max-detail{color:#b9c0c9}
+.promo-max-detail .net-price{color:var(--red);font-weight:bold;font-variant-numeric:tabular-nums}
+.promo-max-detail .promo-max-cut{color:#9aa1aa;margin-left:5px}
+.cash-mark{color:var(--gold-l)}
+.mbm-mark{color:var(--ice-l);border-color:rgba(56,189,248,.7);background:rgba(56,189,248,.12);box-shadow:0 0 12px rgba(56,189,248,.2),inset 0 0 0 1px rgba(56,189,248,.25)}
+.model-promo{color:#ff6b6b;font-weight:bold}
+.chips span.hot{background:linear-gradient(135deg,#f2d67e,#d9ae44);border-color:#e5c158;color:#17140a}
+.promo-tab[aria-selected=true]{background:linear-gradient(135deg,#f2d67e,#d9ae44);border-color:#e5c158;color:#17140a}
+.promo-tab[aria-selected=true] small{color:#3a2d09}
+.promo-all{margin:0 0 8px;padding:2px 14px 14px;border:1px dashed rgba(212,175,55,.55);border-radius:8px;background:linear-gradient(180deg,rgba(212,175,55,.07),rgba(0,0,0,0) 70%)}
+.promo-all>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 2px;cursor:pointer;list-style:none;font-weight:bold;color:#fff}
+.promo-all>summary::-webkit-details-marker{display:none}
+.promo-all-title{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.4}
+.promo-all-title b{color:var(--red)}
+.promo-all-hint{font-size:12px;font-weight:normal;color:#9aa1aa}
+.promo-all>summary::after{content:"▾";font-size:13px;color:var(--gold-l);transition:transform .2s ease}
+.promo-all[open]>summary::after{transform:rotate(180deg)}
+.promo-all[open]{border-style:solid;border-color:rgba(56,189,248,.45);background:linear-gradient(180deg,rgba(56,189,248,.07),rgba(0,0,0,0) 60%)}
+.promo-all[open]>summary{border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+
+/* 견적 결과 · 최종 할인가 */
+#estimate .result{position:relative;overflow:hidden;border-color:rgba(255,77,79,.28);background:linear-gradient(180deg,rgba(255,77,79,.07),rgba(0,0,0,0) 42%),#1b1d20}
+#estimate .result::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold-l),var(--gold) 35%,var(--red));border-radius:4px 4px 0 0}
+#estimate .result>small:first-of-type{color:var(--gold-l);letter-spacing:1px}
+#net{color:var(--red);text-shadow:0 0 24px rgba(255,77,79,.3);letter-spacing:-1px;font-variant-numeric:tabular-nums}
+
+@media(max-width:760px){
+  .gift-banner{padding:16px;gap:14px}
+  .gift-head{grid-template-columns:1fr;gap:12px}
+  .gift-stamp{width:auto;height:auto;display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border-radius:8px;outline-offset:-5px;justify-self:start}
+  .gift-stamp b{font-size:22px;letter-spacing:0}
+  .gift-stamp span{font-size:11px}
+  .gift-title{font-size:16px}
+  .gift-groups{grid-template-columns:1fr}
+  .gift-photo-frame{height:124px}
+  .gift-photo-frame img{max-height:106px}
+  .promo-table td:nth-child(5){border-left:0;background:linear-gradient(90deg,rgba(255,77,79,.12),rgba(255,77,79,.02) 78%)}
+  .promo-all{padding:2px 11px 12px}
+  .promo-all-title{font-size:14px}
+  .promo-all-hint{display:none}
+  main>section:not(.hero):not(.quick) h2{padding-bottom:12px;margin-bottom:16px}
+}
+@media(max-width:420px){
+  .gift-photo-frame{height:112px}
+  .gift-photo-frame img{max-height:96px}
+  .gift-photo figcaption{font-size:12px}
+  .gift-photo figcaption small{font-size:10.5px}
+}
+@media print{
+  #net{color:#111;text-shadow:none}
+  #estimate .result::before{display:none}
+  .gift-stamp{background:#eee;color:#111;border-color:#999;outline:0;box-shadow:none}
+  .promo-all{border-color:#bbb}
+}

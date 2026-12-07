@@ -187,7 +187,7 @@ function updatePromoUI() {
   if (pr.if60 !== null && pr.if60 !== undefined) lines.push('일반할부(IF 60개월·선수30%) 기준 연 ' + pr.if60 + '%');
   if (pr.ew) lines.push(pr.ew);
   if (pr.extra) lines.push(pr.extra);
-  lines.push('계약 후 7일 이내 입금 시 ' + (isTEVModel(car) ? '골프백' : '보스턴백 또는 캠핑용 의자') + ' 증정');
+  lines.push('계약 후 7일 이내 입금 시 ' + (isTEVModel(car) ? '골프백 또는 폴딩 체어(2개)' : '보스턴백 또는 캠핑 테이블·피크닉 블랭킷') + ' 증정');
   if (lines.length) {
     box.innerHTML = '<strong>12월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
     box.hidden = false;
@@ -492,8 +492,52 @@ function renderPromoToolbar() {
   $('promoYear').addEventListener('change', e => { promoYear = e.target.value; renderPromoRows(); });
   promoToolsWired = true;
 }
-function renderPromoRows() {
+const promoFeaturedKeys = [
+  '2026|E 200 Exclusive',
+  '2027|E 200 Exclusive',
+  '2026|C 200 AMG Line Special Edition',
+  '2027|E 300 4MATIC AMG Line',
+  '2027|GLC 300 4MATIC',
+  '2027|S 500 4MATIC Long'
+];
+function promoRowHtml(car) {
+  const i = cars.indexOf(car), pr = promoModels[car.year + '|' + car.name] || {};
+  const max = promoMaxInfo(car, pr);
+  const cash = pr.cashPct ? '<span class="cash-mark">' + pr.cashPct + '%</span>' :
+    pr.cashWon ? '<span class="cash-mark">' + manText(pr.cashWon) + '</span>' : '<span class="promo-none">—</span>';
+  const mbm = pr.mbmPct ? '<span class="mbm-mark">MBM +' + pr.mbmPct + '%</span>' : '<span class="promo-none">—</span>';
+  const maxCell = max.pct > 0.01 ?
+    '<span class="promo-maxpct"><span class="maxpct-label">최대할인</span><b>' + pctText(max.pct) + '</b></span>' +
+    '<span class="promo-max-detail">최대할인가 <b class="net-price">' + manText(car.price * 10000 - max.amount) + '</b>' +
+    '<span class="promo-max-cut">-' + manText(max.amount) + '</span></span>' :
+    '<span class="promo-none">—</span><span class="promo-max-detail">현금·금융 할인 없음</span>';
+  const chips = promoExtraChips(pr).map(c => '<span' + (c.hot ? ' class="hot"' : '') + ' title="' + esc(c.title) + '">' + esc(c.text) + '</span>').join('');
+  return '<tr data-car="' + i + '"><th scope="row"><button type="button" class="promo-link" data-car="' + i + '">' + esc(car.year) + ' ' + esc(car.name) + '</button>' +
+    '<small class="promo-class">' + esc(car.spec[0]) + ' · ' + esc(car.spec[1]) + '</small></th>' +
+    '<td data-label="정상가"><span class="promo-price">' + car.price.toLocaleString('ko-KR') + '만원</span></td>' +
+    '<td data-label="현금 할인">' + cash + '</td>' +
+    '<td data-label="MBM 금융">' + mbm + '</td>' +
+    '<td data-label="최대 할인">' + maxCell + '</td>' +
+    '<td data-label="추가 혜택"><span class="chips">' + (chips || '<span class="promo-none">상담 시 안내</span>') + '</span></td></tr>';
+}
+function promoTableHtml(label, caption, list) {
+  return '<p class="promo-caption">' + caption + '</p>' +
+    '<div class="promo-table-wrap"><table class="promo-table" aria-label="' + esc(label) + '">' +
+    '<thead><tr><th scope="col">모델</th><th scope="col">정상가</th><th scope="col">현금 할인</th>' +
+    '<th scope="col">MBM 금융 할인</th><th scope="col">최대 할인</th><th scope="col">추가 혜택</th></tr></thead>' +
+    '<tbody>' + list.map(promoRowHtml).join('') + '</tbody></table></div>';
+}
+function renderPromoFeatured() {
   const box = $('promoSummary');
+  if (!box) return;
+  const list = promoFeaturedKeys.map(key => cars.find(c => c.year + '|' + c.name === key)).filter(Boolean);
+  if (!list.length) return;
+  box.innerHTML = promoTableHtml('2026년 12월 대표 모델 구매 혜택',
+    '<b>이달 대표 모델 ' + list.length + '종</b> 요약 · 모델을 누르면 견적 계산기로 이동합니다 · 전체 ' +
+    promoCars().length + '개 모델은 아래 ‘전차종 펼쳐서 보기’에서 확인하실 수 있습니다', list);
+}
+function renderPromoRows() {
+  const box = $('promoFull');
   if (!box) return;
   const all = promoCars(), list = promoFiltered();
   for (const b of document.querySelectorAll('#promoTools .promo-tab')) {
@@ -509,38 +553,24 @@ function renderPromoRows() {
     box.innerHTML = '<p class="muted">조건에 맞는 차종이 없습니다. 검색어를 지우거나 다른 분류를 선택해 주세요.</p>';
     return;
   }
-  const body = list.map(car => {
-    const i = cars.indexOf(car), pr = promoModels[car.year + '|' + car.name] || {};
-    const max = promoMaxInfo(car, pr);
-    const cash = pr.cashPct ? '<span class="cash-mark">' + pr.cashPct + '%</span>' :
-      pr.cashWon ? '<span class="cash-mark">' + manText(pr.cashWon) + '</span>' : '<span class="promo-none">—</span>';
-    const mbm = pr.mbmPct ? '<span class="mbm-mark">MBM +' + pr.mbmPct + '%</span>' : '<span class="promo-none">—</span>';
-    const maxCell = max.pct > 0.01 ?
-      '<span class="promo-maxpct"><span class="maxpct-label">최대할인</span><b>' + pctText(max.pct) + '</b></span>' +
-      '<span class="promo-max-detail">할인액 ' + manText(max.amount) + ' · 최대할인가 ' + manText(car.price * 10000 - max.amount) + '</span>' :
-      '<span class="promo-none">—</span><span class="promo-max-detail">현금·금융 할인 없음</span>';
-    const chips = promoExtraChips(pr).map(c => '<span' + (c.hot ? ' class="hot"' : '') + ' title="' + esc(c.title) + '">' + esc(c.text) + '</span>').join('');
-    return '<tr data-car="' + i + '"><th scope="row"><button type="button" class="promo-link" data-car="' + i + '">' + esc(car.year) + ' ' + esc(car.name) + '</button>' +
-      '<small class="promo-class">' + esc(car.spec[0]) + ' · ' + esc(car.spec[1]) + '</small></th>' +
-      '<td data-label="정상가"><span class="promo-price">' + car.price.toLocaleString('ko-KR') + '만원</span></td>' +
-      '<td data-label="현금 할인">' + cash + '</td>' +
-      '<td data-label="MBM 금융">' + mbm + '</td>' +
-      '<td data-label="최대 할인">' + maxCell + '</td>' +
-      '<td data-label="추가 혜택"><span class="chips">' + (chips || '<span class="promo-none">상담 시 안내</span>') + '</span></td></tr>';
-  }).join('');
-  box.innerHTML = '<p class="promo-caption">2026년 12월 전 차종 판매조건 · 모델을 누르면 견적 계산기로 이동합니다 · MBM 금융 할인은 일반할부·MBM JC 이용 시 적용</p>' +
-    '<div class="promo-table-wrap"><table class="promo-table" aria-label="2026년 12월 전 차종 판매조건">' +
-    '<thead><tr><th scope="col">모델</th><th scope="col">정상가</th><th scope="col">현금 할인</th><th scope="col">MBM 금융 할인</th><th scope="col">최대 할인</th><th scope="col">추가 혜택</th></tr></thead>' +
-    '<tbody>' + body + '</tbody></table></div>';
+  box.innerHTML = promoTableHtml('2026년 12월 전 차종 판매조건',
+    '2026년 12월 전 차종 판매조건 · 모델을 누르면 견적 계산기로 이동합니다 · MBM 금융 할인은 일반할부·MBM JC 이용 시 적용', list);
 }
 function renderPromoTable() {
-  const box = $('promoSummary');
-  if (!box) return;
+  if (!$('promoSummary') || !$('promoFull')) return;
   if (!cars.length || !Object.keys(promoModels).length) return;
   renderPromoToolbar();
+  renderPromoFeatured();
   renderPromoRows();
+  const count = $('promoAllCount');
+  if (count) count.textContent = String(promoCars().length);
 }
 $('promoSummary').addEventListener('click', e => {
+  const row = e.target.closest('[data-car]');
+  if (!row) return;
+  selectCarIndex(Number(row.dataset.car));
+});
+$('promoFull').addEventListener('click', e => {
   const row = e.target.closest('[data-car]');
   if (!row) return;
   selectCarIndex(Number(row.dataset.car));
