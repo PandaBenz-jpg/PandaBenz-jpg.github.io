@@ -109,7 +109,9 @@
 .promo-count{margin:0;font-size:12px}
 .promo-table-wrap{overflow:auto;max-height:min(72vh,820px)}
 .promo-table{min-width:920px}
-.promo-table thead th{position:sticky;top:0;z-index:2;box-shadow:inset 0 -1px 0 #303236}
+.promo-table{border-collapse:separate;border-spacing:0}
+.promo-table thead{position:sticky;top:0;z-index:3}
+.promo-table thead th{position:static;z-index:auto;background:#1b1d20;box-shadow:inset 0 -1px 0 #303236}
 .promo-table td:nth-child(5){border-left:1px solid #3c4047;background:linear-gradient(90deg,rgba(255,255,255,.055),rgba(255,255,255,0) 90%)}
 .promo-table thead th:nth-child(5){border-left:1px solid #3c4047;background:#1b1d20}
 .cash-mark{font-weight:bold;color:#d6dde6;white-space:nowrap}
