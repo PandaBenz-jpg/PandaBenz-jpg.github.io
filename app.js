@@ -493,7 +493,6 @@ function renderPromoToolbar() {
   promoToolsWired = true;
 }
 const promoFeaturedKeys = [
-  '2026|E 200 Exclusive',
   '2027|E 200 Exclusive',
   '2026|C 200 AMG Line Special Edition',
   '2027|E 300 4MATIC AMG Line',
