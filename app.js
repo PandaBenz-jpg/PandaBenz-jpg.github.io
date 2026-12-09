@@ -497,6 +497,7 @@ const promoFeaturedKeys = [
   '2026|C 200 AMG Line Special Edition',
   '2027|E 300 4MATIC AMG Line',
   '2027|GLC 300 4MATIC',
+  '2027|GLC 300 4MATIC AMG Line',
   '2027|S 500 4MATIC Long'
 ];
 function promoRowHtml(car) {
