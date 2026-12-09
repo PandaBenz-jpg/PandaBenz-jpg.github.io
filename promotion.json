@@ -2,20 +2,6 @@
   "month": "2026년 12월",
   "message": "2026·2027년식 전차종 12월 프로모션(현금·MBM 금융·재구매·트레이드인·무이자)이 견적 계산에 자동 반영됩니다.",
   "models": {
-    "2026|A 220 Hatch": {
-      "cashPct": 10,
-      "cashWon": 0,
-      "mbmPct": 0,
-      "jc": false,
-      "retentionPct": 1,
-      "tradeInPct": 1,
-      "conquestPct": 0,
-      "if60": 7.63,
-      "zeroInterest": "",
-      "ew": "",
-      "extra": "",
-      "sSpecial": false
-    },
     "2026|C 200 AMG Line Special Edition": {
       "cashPct": 10,
       "cashWon": 0,
@@ -254,35 +240,7 @@
       "extra": "골든타임 200만원",
       "sSpecial": false
     },
-    "2026|GLE 300 d 4MATIC": {
-      "cashPct": 8,
-      "cashWon": 0,
-      "mbmPct": 0,
-      "jc": false,
-      "retentionPct": 1,
-      "tradeInPct": 1,
-      "conquestPct": 1,
-      "if60": 7.43,
-      "zeroInterest": "",
-      "ew": "",
-      "extra": "",
-      "sSpecial": false
-    },
     "2026|GLE 450 4MATIC": {
-      "cashPct": 12,
-      "cashWon": 0,
-      "mbmPct": 5,
-      "jc": false,
-      "retentionPct": 1,
-      "tradeInPct": 1,
-      "conquestPct": 1,
-      "if60": 6.6,
-      "zeroInterest": "",
-      "ew": "",
-      "extra": "",
-      "sSpecial": false
-    },
-    "2026|GLE 450 4MATIC AMG Line": {
       "cashPct": 12,
       "cashWon": 0,
       "mbmPct": 5,
