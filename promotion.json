@@ -557,9 +557,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|S 450 4MATIC": {
@@ -571,9 +571,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|S 450 4MATIC Long Exclusive": {
@@ -585,9 +585,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|S 450 4MATIC Long AMG Line": {
@@ -599,9 +599,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|S 500 4MATIC Long": {
@@ -613,9 +613,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|S 580 4MATIC Long": {
@@ -627,9 +627,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|Mercedes-Maybach S 580": {
@@ -641,9 +641,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|Mercedes-Maybach S 580 MANUFAKTUR": {
@@ -655,9 +655,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|Mercedes-Maybach S 680": {
@@ -669,9 +669,9 @@
       "tradeInPct": 1,
       "conquestPct": 2,
       "if60": 6.75,
-      "zeroInterest": "S→S 재구매 시 0% (24개월)",
+      "zeroInterest": "S·GLS→S 재구매 시 0% (24개월)",
       "ew": "사전계약 재구매·컨퀘스트 시 보증연장",
-      "extra": "S→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
+      "extra": "S·GLS→S 재구매 시 취득세+4%·트레이드인 3%·주유권 50만원",
       "sSpecial": true
     },
     "2027|Mercedes-AMG A 45 S 4MATIC+": {
