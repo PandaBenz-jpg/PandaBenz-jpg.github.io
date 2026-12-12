@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updated": "2026-12-12",
-  "title": "분당 정자 전시장 시승차 29대",
+  "title": "분당 정자 전시장 시승차 30대",
   "subtitle": "지금 분당 정자 전시장에서 바로 시승하실 수 있는 차량입니다. 카드의 색상명·색상칩은 실제 전시 차량 기준입니다.",
   "showroom": {
     "name": "HS효성 더클래스 분당 정자 전시장",
@@ -560,6 +560,32 @@
       "image": "images/testdrive/glc_electric.webp",
       "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc-electric/overview.html",
       "imageColorMatch": "exact"
+    },
+    {
+      "no": 30,
+      "displayName": "GLC 300 4MATIC Electric AMG Line",
+      "model": "GLC",
+      "trim": "GLC 300 4MATIC Electric AMG Line",
+      "year": "27년형",
+      "yearMY": 2027,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV",
+        "전기차"
+      ],
+      "color": {
+        "name": "Alpine Grey",
+        "nameKr": "알파인 그레이",
+        "code": "956",
+        "hex": "#8E9297"
+      },
+      "image": "images/testdrive/glc_electric_956.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc-electric/overview.html",
+      "imageColorMatch": "exact",
+      "imageColorNote": "MANUFAKTUR 알파인 그레이 솔리드 956 · AMG Line 외관",
+      "imageMatchesTrim": true,
+      "imageSource": "메르세데스-벤츠 코리아 공식 렌더(540622 · GLC 300 4MATIC electric AMG Line · 3/4 전면)"
     },
     {
       "no": 24,

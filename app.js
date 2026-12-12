@@ -654,7 +654,7 @@ if (bookCopyAgainBtn) bookCopyAgainBtn.addEventListener('click', () => {
   }
 });
 
-/* ===== 5차 업그레이드 : 분당 정자 시승차 29대 ===== */
+/* ===== 5차 업그레이드 : 분당 정자 시승차 30대 ===== */
 const TD_BOOK = 'https://m.booking.naver.com/booking/13/bizes/1471458/items/6960733';
 const TD_TALK = 'https://open.kakao.com/o/sPaZvFyh';
 let tdCars = [], tdFilterDefs = [], tdActive = '전체';
