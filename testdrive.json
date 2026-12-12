@@ -148,9 +148,12 @@
         "code": "149",
         "hex": "#F4F4F2"
       },
-      "image": "images/testdrive/e_class_149.webp",
+      "image": "images/testdrive/e_class_amg_149.webp",
       "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-      "imageColorMatch": "exact"
+      "imageColorMatch": "exact",
+      "imageColorNote": "폴라 화이트 149 · AMG Line 외관(삼각별 그릴·AMG 범퍼)",
+      "imageMatchesTrim": true,
+      "imageSource": "메르세데스-벤츠 코리아 공식 렌더(214050 AMG Line · 3/4 전면)"
     },
     {
       "no": 6,
