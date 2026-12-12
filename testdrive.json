@@ -1,690 +1,699 @@
 {
- "version": 1,
- "updated": "2026-12-12",
- "title": "분당 정자 전시장 시승차 29대",
- "subtitle": "지금 분당 정자 전시장에서 바로 시승하실 수 있는 차량입니다. 카드의 색상명·색상칩은 실제 전시 차량 기준입니다.",
- "showroom": {
-  "name": "HS효성 더클래스 분당 정자 전시장",
-  "address": "경기도 성남시 분당구 불정로 7 (정자동)",
-  "tel": "010-7130-5788",
-  "manager": "최형안 부장",
-  "valet": true
- },
- "filters": [
-  {
-   "key": "전체",
-   "label": "전체"
+  "version": 1,
+  "updated": "2026-12-12",
+  "title": "분당 정자 전시장 시승차 29대",
+  "subtitle": "지금 분당 정자 전시장에서 바로 시승하실 수 있는 차량입니다. 카드의 색상명·색상칩은 실제 전시 차량 기준입니다.",
+  "showroom": {
+    "name": "HS효성 더클래스 분당 정자 전시장",
+    "address": "경기도 성남시 분당구 불정로 7 (정자동)",
+    "tel": "010-7130-5788",
+    "manager": "최형안 부장",
+    "valet": true
   },
-  {
-   "key": "세단",
-   "label": "세단"
-  },
-  {
-   "key": "SUV",
-   "label": "SUV"
-  },
-  {
-   "key": "쿠페·컨버터블",
-   "label": "쿠페·컨버터블"
-  },
-  {
-   "key": "전기차",
-   "label": "전기차"
-  },
-  {
-   "key": "AMG",
-   "label": "AMG"
-  },
-  {
-   "key": "MPV",
-   "label": "MPV"
-  }
- ],
- "cars": [
-  {
-   "no": 1,
-   "displayName": "A 220 Hatch",
-   "model": "A-Class",
-   "trim": "A 220 Hatch",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "해치백",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Night Black",
-    "nameKr": "나이트 블랙",
-    "code": "696",
-    "hex": "#1B1B1E"
-   },
-   "image": "images/testdrive/a_class.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/hatchback/a-class/overview.html",
-   "imageColorMatch": "family"
-  },
-  {
-   "no": 2,
-   "displayName": "A 45 S 4MATIC+",
-   "model": "A-Class",
-   "trim": "A 45 S 4MATIC+",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "해치백",
-   "filters": [
-    "전체",
-    "AMG"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/a_class_amg.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/hatchback/a-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 3,
-   "displayName": "AMG G 63",
-   "model": "G-Class",
-   "trim": "AMG G 63",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV",
-    "AMG"
-   ],
-   "color": {
-    "name": "Mojave Silver Metallic",
-    "nameKr": "모하비 실버 메탈릭",
-    "code": "859",
-    "hex": "#A8A8A3"
-   },
-   "image": "images/testdrive/g_class_amg.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/g-class/amg/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 4,
-   "displayName": "C 200 Avantgarde",
-   "model": "C-Class",
-   "trim": "C 200 Avantgarde",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/c_class.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/c-class/overview.html",
-   "imageColorMatch": "mismatch"
-  },
-  {
-   "no": 5,
-   "displayName": "E 200 AMG Line",
-   "model": "E-Class",
-   "trim": "E 200 AMG Line",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/e_class_149.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 6,
-   "displayName": "E 200 Exclusive",
-   "model": "E-Class",
-   "trim": "E 200 Exclusive",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/e_class_149.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 7,
-   "displayName": "E 220 d 4MATIC Exclusive",
-   "model": "E-Class",
-   "trim": "E 220 d 4MATIC Exclusive",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/e_class_197.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 8,
-   "displayName": "E 300 4MATIC Exclusive",
-   "model": "E-Class",
-   "trim": "E 300 4MATIC Exclusive",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/e_class_197.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 9,
-   "displayName": "E 300 4MATIC AMG Line",
-   "model": "E-Class",
-   "trim": "E 300 4MATIC AMG Line",
-   "year": "27년형",
-   "yearMY": 2027,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/e_class_149.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 10,
-   "displayName": "E 350 e 4MATIC Exclusive",
-   "model": "E-Class",
-   "trim": "E 350 e 4MATIC Exclusive",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/e_class_197.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 11,
-   "displayName": "E 450 4MATIC Exclusive",
-   "model": "E-Class",
-   "trim": "E 450 4MATIC Exclusive",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/e_class_149.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 12,
-   "displayName": "S 350 d 4MATIC",
-   "model": "S-Class",
-   "trim": "S 350 d 4MATIC",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Warm Grey Solid",
-    "nameKr": "웜 그레이 솔리드",
-    "code": "715",
-    "hex": "#8C8780"
-   },
-   "image": "images/testdrive/s_class.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/s-class/overview.html",
-   "imageColorMatch": "mismatch"
-  },
-  {
-   "no": 13,
-   "displayName": "S 450 4MATIC Long",
-   "model": "S-Class",
-   "trim": "S 450 4MATIC Long",
-   "year": "27년형",
-   "yearMY": 2027,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/s_class_long.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon-long/s-class/overview.html",
-   "imageColorMatch": "family"
-  },
-  {
-   "no": 14,
-   "displayName": "CLA 250+ Electric",
-   "model": "CLA",
-   "trim": "CLA 250+ Electric",
-   "year": "27년형",
-   "yearMY": 2027,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단",
-    "전기차"
-   ],
-   "color": {
-    "name": "Aqua Mint",
-    "nameKr": "아쿠아 민트",
-    "code": "341",
-    "hex": "#A8D8CE"
-   },
-   "image": "images/testdrive/cla_electric.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/cla-electric/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 15,
-   "displayName": "CLA 220 AMG Line",
-   "model": "CLA",
-   "trim": "CLA 220 AMG Line",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "세단",
-   "filters": [
-    "전체",
-    "세단"
-   ],
-   "color": {
-    "name": "Patagonia Red",
-    "nameKr": "파타고니아 레드",
-    "code": "993",
-    "hex": "#B01E3C"
-   },
-   "image": "images/testdrive/cla_coupe_amg.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/coupe/cla/amg/overview.html",
-   "imageColorMatch": "mismatch"
-  },
-  {
-   "no": 16,
-   "displayName": "CLE 200 Coupé AMG Line",
-   "model": "CLE",
-   "trim": "CLE 200 Coupé AMG Line",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "쿠페",
-   "filters": [
-    "전체",
-    "쿠페·컨버터블"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/cle_coupe.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/coupe/cle/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 17,
-   "displayName": "CLE 200 Cabriolet",
-   "model": "CLE",
-   "trim": "CLE 200 Cabriolet",
-   "year": "25년형",
-   "yearMY": 2025,
-   "body": "컨버터블",
-   "filters": [
-    "전체",
-    "쿠페·컨버터블"
-   ],
-   "color": {
-    "name": "Graphite Grey",
-    "nameKr": "그래파이트 그레이",
-    "code": "831",
-    "hex": "#5A5E62"
-   },
-   "image": "images/testdrive/cle_cabriolet.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/cabriolet-roadster/cle/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 18,
-   "displayName": "Mercedes-AMG GT 55 4MATIC+",
-   "model": "AMG GT",
-   "trim": "AMG GT 55 4MATIC+ Coupé",
-   "year": "25년형",
-   "yearMY": 2025,
-   "body": "쿠페",
-   "filters": [
-    "전체",
-    "쿠페·컨버터블",
-    "AMG"
-   ],
-   "color": {
-    "name": "Alpine Grey",
-    "nameKr": "알파인 그레이",
-    "code": "956",
-    "hex": "#8E9297"
-   },
-   "image": "images/testdrive/amg_gt_coupe.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/coupe/amg-gt-2-door/overview.html",
-   "imageColorMatch": "mismatch"
-  },
-  {
-   "no": 19,
-   "displayName": "GLA 250 4MATIC AMG Line",
-   "model": "GLA",
-   "trim": "GLA 250 4MATIC AMG Line",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV"
-   ],
-   "color": {
-    "name": "Night Black",
-    "nameKr": "나이트 블랙",
-    "code": "696",
-    "hex": "#1B1B1E"
-   },
-   "image": "images/testdrive/gla.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/gla/overview.html",
-   "imageColorMatch": "mismatch"
-  },
-  {
-   "no": 20,
-   "displayName": "GLB 250",
-   "model": "GLB",
-   "trim": "GLB 250",
-   "year": "25년형",
-   "yearMY": 2025,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV"
-   ],
-   "color": {
-    "name": "Night Black",
-    "nameKr": "나이트 블랙",
-    "code": "696",
-    "hex": "#1B1B1E"
-   },
-   "image": "images/testdrive/glb.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glb/overview.html",
-   "imageColorMatch": "mismatch"
-  },
-  {
-   "no": 21,
-   "displayName": "GLB 250 Electric",
-   "model": "GLB",
-   "trim": "GLB 250 Electric",
-   "year": "27년형",
-   "yearMY": 2027,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV",
-    "전기차"
-   ],
-   "color": {
-    "name": "Aqua Mint",
-    "nameKr": "아쿠아 민트",
-    "code": "341",
-    "hex": "#A8D8CE"
-   },
-   "image": "images/testdrive/glb_electric.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glb-electric/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 22,
-   "displayName": "GLC 220 d 4MATIC",
-   "model": "GLC",
-   "trim": "GLC 220 d 4MATIC",
-   "year": "25년형",
-   "yearMY": 2025,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/glc_149.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 23,
-   "displayName": "GLC 300 4MATIC Electric AMG Line",
-   "model": "GLC",
-   "trim": "GLC 300 4MATIC Electric AMG Line",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV",
-    "전기차"
-   ],
-   "color": {
-    "name": "Lavender Silver",
-    "nameKr": "라벤더 실버",
-    "code": "689",
-    "hex": "#C9B8CC"
-   },
-   "image": "images/testdrive/glc_electric.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc-electric/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 24,
-   "displayName": "GLC 300 4MATIC AMG Line",
-   "model": "GLC",
-   "trim": "GLC 300 4MATIC AMG Line",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/glc_197.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 25,
-   "displayName": "GLE 450 4MATIC AMG Line",
-   "model": "GLE",
-   "trim": "GLE 450 4MATIC AMG Line",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/gle.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/gle/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 26,
-   "displayName": "GLS 450 4MATIC AMG Line",
-   "model": "GLS",
-   "trim": "GLS 450 4MATIC AMG Line",
-   "year": "25년형",
-   "yearMY": 2025,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/gls.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/gls/overview.html",
-   "imageColorMatch": "exact"
-  },
-  {
-   "no": 27,
-   "displayName": "EQA 250 Progressive",
-   "model": "EQA",
-   "trim": "EQA 250 Progressive",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV",
-    "전기차"
-   ],
-   "color": {
-    "name": "Polar White",
-    "nameKr": "폴라 화이트",
-    "code": "149",
-    "hex": "#F4F4F2"
-   },
-   "image": "images/testdrive/eqa.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/buy/new-car/search-results.html/vehicleCategory-new-passenger-cars/modelIdentifier-EQA/sortType-price-asc",
-   "imageColorMatch": "family"
-  },
-  {
-   "no": 28,
-   "displayName": "EQS 450 4MATIC SUV",
-   "model": "EQS",
-   "trim": "EQS 450 4MATIC SUV",
-   "year": "26년형",
-   "yearMY": 2026,
-   "body": "SUV",
-   "filters": [
-    "전체",
-    "SUV",
-    "전기차"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/eqs_suv.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/eqs/overview.html",
-   "imageColorMatch": "family"
-  },
-  {
-   "no": 29,
-   "displayName": "V 300 d 4MATIC Exclusive",
-   "model": "V-Class",
-   "trim": "V 300 d 4MATIC Exclusive",
-   "year": "27년형",
-   "yearMY": 2027,
-   "body": "MPV",
-   "filters": [
-    "전체",
-    "MPV"
-   ],
-   "color": {
-    "name": "Obsidian Black",
-    "nameKr": "옵시디안 블랙",
-    "code": "197",
-    "hex": "#14171A"
-   },
-   "image": "images/testdrive/v_class.webp",
-   "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/van/v-class/overview.html",
-   "imageColorMatch": "family"
-  }
- ]
+  "filters": [
+    {
+      "key": "전체",
+      "label": "전체"
+    },
+    {
+      "key": "세단",
+      "label": "세단"
+    },
+    {
+      "key": "SUV",
+      "label": "SUV"
+    },
+    {
+      "key": "쿠페·컨버터블",
+      "label": "쿠페·컨버터블"
+    },
+    {
+      "key": "전기차",
+      "label": "전기차"
+    },
+    {
+      "key": "AMG",
+      "label": "AMG"
+    },
+    {
+      "key": "MPV",
+      "label": "MPV"
+    }
+  ],
+  "cars": [
+    {
+      "no": 1,
+      "displayName": "A 220 Hatch",
+      "model": "A-Class",
+      "trim": "A 220 Hatch",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "해치백",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Night Black",
+        "nameKr": "나이트 블랙",
+        "code": "696",
+        "hex": "#1B1B1E"
+      },
+      "image": "images/testdrive/a_class.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/hatchback/a-class/overview.html",
+      "imageColorMatch": "family"
+    },
+    {
+      "no": 2,
+      "displayName": "A 45 S 4MATIC+",
+      "model": "A-Class",
+      "trim": "A 45 S 4MATIC+",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "해치백",
+      "filters": [
+        "전체",
+        "AMG"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/a_class_amg.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/hatchback/a-class/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 3,
+      "displayName": "AMG G 63",
+      "model": "G-Class",
+      "trim": "AMG G 63",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV",
+        "AMG"
+      ],
+      "color": {
+        "name": "Mojave Silver Metallic",
+        "nameKr": "모하비 실버 메탈릭",
+        "code": "859",
+        "hex": "#A8A8A3"
+      },
+      "image": "images/testdrive/g_class_amg.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/g-class/amg/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 4,
+      "displayName": "C 200 Avantgarde",
+      "model": "C-Class",
+      "trim": "C 200 Avantgarde",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/c_class.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/c-class/overview.html",
+      "imageColorMatch": "mismatch"
+    },
+    {
+      "no": 5,
+      "displayName": "E 200 AMG Line",
+      "model": "E-Class",
+      "trim": "E 200 AMG Line",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/e_class_149.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 6,
+      "displayName": "E 200 Exclusive",
+      "model": "E-Class",
+      "trim": "E 200 Exclusive",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/e_class_149.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 7,
+      "displayName": "E 220 d 4MATIC Exclusive",
+      "model": "E-Class",
+      "trim": "E 220 d 4MATIC Exclusive",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/e_class_197.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 8,
+      "displayName": "E 300 4MATIC Exclusive",
+      "model": "E-Class",
+      "trim": "E 300 4MATIC Exclusive",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/e_class_197.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 9,
+      "displayName": "E 300 4MATIC AMG Line",
+      "model": "E-Class",
+      "trim": "E 300 4MATIC AMG Line",
+      "year": "27년형",
+      "yearMY": 2027,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/e_class_amg_149.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
+      "imageColorMatch": "exact",
+      "imageColorNote": "폴라 화이트 149 · AMG Line 외관(삼각별 그릴·AMG 범퍼)",
+      "imageMatchesTrim": true,
+      "imageSource": "메르세데스-벤츠 코리아 공식 렌더(214050 AMG Line · 3/4 전면)"
+    },
+    {
+      "no": 10,
+      "displayName": "E 350 e 4MATIC Exclusive",
+      "model": "E-Class",
+      "trim": "E 350 e 4MATIC Exclusive",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/e_class_197.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 11,
+      "displayName": "E 450 4MATIC Exclusive",
+      "model": "E-Class",
+      "trim": "E 450 4MATIC Exclusive",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/e_class_149.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/e-class/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 12,
+      "displayName": "S 350 d 4MATIC",
+      "model": "S-Class",
+      "trim": "S 350 d 4MATIC",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Warm Grey Solid",
+        "nameKr": "웜 그레이 솔리드",
+        "code": "715",
+        "hex": "#8C8780"
+      },
+      "image": "images/testdrive/s_class.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/s-class/overview.html",
+      "imageColorMatch": "mismatch"
+    },
+    {
+      "no": 13,
+      "displayName": "S 450 4MATIC Long",
+      "model": "S-Class",
+      "trim": "S 450 4MATIC Long",
+      "year": "27년형",
+      "yearMY": 2027,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/s_class_long.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon-long/s-class/overview.html",
+      "imageColorMatch": "family"
+    },
+    {
+      "no": 14,
+      "displayName": "CLA 250+ Electric",
+      "model": "CLA",
+      "trim": "CLA 250+ Electric",
+      "year": "27년형",
+      "yearMY": 2027,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단",
+        "전기차"
+      ],
+      "color": {
+        "name": "Aqua Mint",
+        "nameKr": "아쿠아 민트",
+        "code": "341",
+        "hex": "#A8D8CE"
+      },
+      "image": "images/testdrive/cla_electric.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/cla-electric/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 15,
+      "displayName": "CLA 220 AMG Line",
+      "model": "CLA",
+      "trim": "CLA 220 AMG Line",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "세단",
+      "filters": [
+        "전체",
+        "세단"
+      ],
+      "color": {
+        "name": "MANUFAKTUR Patagonia Red",
+        "nameKr": "파타고니아 레드",
+        "code": "993",
+        "hex": "#B01E3C"
+      },
+      "image": "images/testdrive/cla_220_993.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/saloon/cla/overview.html",
+      "imageColorMatch": "exact",
+      "imageColorNote": "MANUFAKTUR 파타고니아 레드 993 · 신형 CLA(C178) AMG Line",
+      "imageMatchesTrim": true,
+      "imageSource": "메르세데스-벤츠 코리아 공식 렌더(178346 AMG Line · 3/4 전면)"
+    },
+    {
+      "no": 16,
+      "displayName": "CLE 200 Coupé AMG Line",
+      "model": "CLE",
+      "trim": "CLE 200 Coupé AMG Line",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "쿠페",
+      "filters": [
+        "전체",
+        "쿠페·컨버터블"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/cle_coupe.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/coupe/cle/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 17,
+      "displayName": "CLE 200 Cabriolet",
+      "model": "CLE",
+      "trim": "CLE 200 Cabriolet",
+      "year": "25년형",
+      "yearMY": 2025,
+      "body": "컨버터블",
+      "filters": [
+        "전체",
+        "쿠페·컨버터블"
+      ],
+      "color": {
+        "name": "Graphite Grey",
+        "nameKr": "그래파이트 그레이",
+        "code": "831",
+        "hex": "#5A5E62"
+      },
+      "image": "images/testdrive/cle_cabriolet.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/cabriolet-roadster/cle/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 18,
+      "displayName": "Mercedes-AMG GT 55 4MATIC+",
+      "model": "AMG GT",
+      "trim": "AMG GT 55 4MATIC+ Coupé",
+      "year": "25년형",
+      "yearMY": 2025,
+      "body": "쿠페",
+      "filters": [
+        "전체",
+        "쿠페·컨버터블",
+        "AMG"
+      ],
+      "color": {
+        "name": "Alpine Grey",
+        "nameKr": "알파인 그레이",
+        "code": "956",
+        "hex": "#8E9297"
+      },
+      "image": "images/testdrive/amg_gt_coupe.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/coupe/amg-gt-2-door/overview.html",
+      "imageColorMatch": "mismatch"
+    },
+    {
+      "no": 19,
+      "displayName": "GLA 250 4MATIC AMG Line",
+      "model": "GLA",
+      "trim": "GLA 250 4MATIC AMG Line",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV"
+      ],
+      "color": {
+        "name": "Night Black",
+        "nameKr": "나이트 블랙",
+        "code": "696",
+        "hex": "#1B1B1E"
+      },
+      "image": "images/testdrive/gla.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/gla/overview.html",
+      "imageColorMatch": "mismatch"
+    },
+    {
+      "no": 20,
+      "displayName": "GLB 250",
+      "model": "GLB",
+      "trim": "GLB 250",
+      "year": "25년형",
+      "yearMY": 2025,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV"
+      ],
+      "color": {
+        "name": "Night Black",
+        "nameKr": "나이트 블랙",
+        "code": "696",
+        "hex": "#1B1B1E"
+      },
+      "image": "images/testdrive/glb.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glb/overview.html",
+      "imageColorMatch": "mismatch"
+    },
+    {
+      "no": 21,
+      "displayName": "GLB 250 Electric",
+      "model": "GLB",
+      "trim": "GLB 250 Electric",
+      "year": "27년형",
+      "yearMY": 2027,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV",
+        "전기차"
+      ],
+      "color": {
+        "name": "Aqua Mint",
+        "nameKr": "아쿠아 민트",
+        "code": "341",
+        "hex": "#A8D8CE"
+      },
+      "image": "images/testdrive/glb_electric.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glb-electric/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 22,
+      "displayName": "GLC 220 d 4MATIC",
+      "model": "GLC",
+      "trim": "GLC 220 d 4MATIC",
+      "year": "25년형",
+      "yearMY": 2025,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/glc_149.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 23,
+      "displayName": "GLC 300 4MATIC Electric AMG Line",
+      "model": "GLC",
+      "trim": "GLC 300 4MATIC Electric AMG Line",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV",
+        "전기차"
+      ],
+      "color": {
+        "name": "Lavender Silver",
+        "nameKr": "라벤더 실버",
+        "code": "689",
+        "hex": "#C9B8CC"
+      },
+      "image": "images/testdrive/glc_electric.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc-electric/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 24,
+      "displayName": "GLC 300 4MATIC AMG Line",
+      "model": "GLC",
+      "trim": "GLC 300 4MATIC AMG Line",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/glc_197.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/glc/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 25,
+      "displayName": "GLE 450 4MATIC AMG Line",
+      "model": "GLE",
+      "trim": "GLE 450 4MATIC AMG Line",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/gle.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/gle/overview.html",
+      "imageColorMatch": "exact"
+    },
+    {
+      "no": 26,
+      "displayName": "GLS 450 4MATIC AMG Line",
+      "model": "GLS",
+      "trim": "GLS 450 4MATIC AMG Line",
+      "year": "25년형",
+      "yearMY": 2025,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": null,
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/gls/overview.html",
+      "imageColorMatch": null,
+      "noImage": true,
+      "imageColorNote": "전시 차량이 구형(25년형)이어서 신형 렌더 사진을 넣지 않았습니다. 실차 사진 준비 중.",
+      "imageSource": null
+    },
+    {
+      "no": 27,
+      "displayName": "EQA 250 Progressive",
+      "model": "EQA",
+      "trim": "EQA 250 Progressive",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV",
+        "전기차"
+      ],
+      "color": {
+        "name": "Polar White",
+        "nameKr": "폴라 화이트",
+        "code": "149",
+        "hex": "#F4F4F2"
+      },
+      "image": "images/testdrive/eqa.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/buy/new-car/search-results.html/vehicleCategory-new-passenger-cars/modelIdentifier-EQA/sortType-price-asc",
+      "imageColorMatch": "family"
+    },
+    {
+      "no": 28,
+      "displayName": "EQS 450 4MATIC SUV",
+      "model": "EQS",
+      "trim": "EQS 450 4MATIC SUV",
+      "year": "26년형",
+      "yearMY": 2026,
+      "body": "SUV",
+      "filters": [
+        "전체",
+        "SUV",
+        "전기차"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/eqs_suv.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/suv/eqs/overview.html",
+      "imageColorMatch": "family"
+    },
+    {
+      "no": 29,
+      "displayName": "V 300 d 4MATIC Exclusive",
+      "model": "V-Class",
+      "trim": "V 300 d 4MATIC Exclusive",
+      "year": "27년형",
+      "yearMY": 2027,
+      "body": "MPV",
+      "filters": [
+        "전체",
+        "MPV"
+      ],
+      "color": {
+        "name": "Obsidian Black",
+        "nameKr": "옵시디안 블랙",
+        "code": "197",
+        "hex": "#14171A"
+      },
+      "image": "images/testdrive/v_class.webp",
+      "officialPage": "https://www.mercedes-benz.co.kr/passengercars/models/van/v-class/overview.html",
+      "imageColorMatch": "family"
+    }
+  ]
 }

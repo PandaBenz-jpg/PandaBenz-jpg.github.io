@@ -662,14 +662,22 @@ function tdYearText(car) { return car.year; }
 function tdCardHtml(car) {
   const ev = car.filters.includes('전기차'), amg = car.filters.includes('AMG');
   const color = car.color || {};
-  return '<article class="td-card">' +
-    '<div class="td-thumb">' +
-      '<img src="' + esc(car.image) + '" alt="' + esc(car.displayName) + '" width="800" height="450" loading="lazy" decoding="async">' +
-      '<div class="td-badges">' +
+  const badges = '<div class="td-badges">' +
         (ev ? '<span class="td-badge ev">EV</span>' : '') +
         (amg ? '<span class="td-badge amg">AMG</span>' : '') +
-      '</div>' +
-    '</div>' +
+      '</div>';
+  const thumb = car.image ?
+    '<div class="td-thumb">' +
+      '<img src="' + esc(car.image) + '" alt="' + esc(car.displayName) + '" width="800" height="450" loading="lazy" decoding="async">' +
+      badges +
+    '</div>' :
+    '<div class="td-thumb td-noimg" role="img" aria-label="' + esc(car.displayName) + ' 전시장 실차 사진 준비 중">' +
+      '<div class="td-ph"><span class="td-ph-mark" aria-hidden="true">✧</span>' +
+        '<span class="td-ph-txt">전시장 실차<br>사진 준비 중</span></div>' +
+      badges +
+    '</div>';
+  return '<article class="td-card">' +
+    thumb +
     '<div class="td-body">' +
       '<h3 class="td-name">' + esc(car.displayName) + '</h3>' +
       '<p class="td-meta">' + esc(tdYearText(car)) + ' · ' + esc(car.body) + '</p>' +
@@ -677,8 +685,8 @@ function tdCardHtml(car) {
         esc(color.nameKr || '색상 확인') +
         (color.code ? ' <span class="td-code">' + esc(color.code) + '</span>' : '') + '</p>' +
       '<div class="td-cta">' +
-        '<a class="book" href="' + TD_BOOK + '" target="_blank" rel="noopener noreferrer">시승 예약</a>' +
-        '<a class="talk" href="' + TD_TALK + '" target="_blank" rel="noopener noreferrer">카톡 상담</a>' +
+        '<a class="book" href="' + TD_BOOK + '" target="_blank" rel="noopener noreferrer"><span class="td-lbl-full">시승 예약</span><span class="td-lbl-short">예약</span></a>' +
+        '<a class="talk" href="' + TD_TALK + '" target="_blank" rel="noopener noreferrer"><span class="td-lbl-full">카톡 상담</span><span class="td-lbl-short">카톡</span></a>' +
       '</div>' +
     '</div>' +
   '</article>';
