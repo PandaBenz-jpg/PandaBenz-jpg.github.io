@@ -263,3 +263,57 @@ main>section:not(.hero):not(.quick) h2::after{content:"";position:absolute;left:
   .gift-stamp{background:#eee;color:#111;border-color:#999;outline:0;box-shadow:none}
   .promo-all{border-color:#bbb}
 }
+
+/* ===== 5차 업그레이드 : 분당 정자 시승차 29대 ===== */
+.td-intro{margin:0 0 18px;font-size:13px}
+.td-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px 24px;flex-wrap:wrap;margin:0 0 10px}
+.td-filters{display:flex;flex-wrap:wrap;gap:7px}
+.td-chip{background:transparent;border:1px solid #4a4e55;color:#d6dde6;border-radius:999px;padding:7px 14px;min-height:40px;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;transition:border-color .15s ease,background .15s ease,color .15s ease}
+.td-chip small{margin-left:5px;font-size:11px;color:#aeb5bf}
+.td-chip:hover{border-color:var(--gold-l)}
+.td-chip[aria-pressed=true]{background:linear-gradient(135deg,#f2d67e,#d9ae44);border-color:#e5c158;color:#17140a;font-weight:bold}
+.td-chip[aria-pressed=true] small{color:#3a2d09}
+.td-chip.ev[aria-pressed=true]{background:linear-gradient(135deg,#8ee0ff,#38bdf8);border-color:#38bdf8;color:#062430}
+.td-chip.ev[aria-pressed=true] small{color:#0a3d4e}
+.td-chip.amg[aria-pressed=true]{background:linear-gradient(135deg,#ff7a7c,#e02a2c);border-color:#ff4d4f;color:#fff}
+.td-chip.amg[aria-pressed=true] small{color:#ffe1e1}
+.td-chip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.td-who{margin:0;font-size:12.5px;line-height:1.6;color:#aeb5bf;text-align:right}
+.td-who b{color:var(--gold-l);font-weight:bold}
+.td-count{margin:0 0 14px;font-size:12px}
+.td-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.td-card{display:flex;flex-direction:column;background:#1b1d20;border:1px solid #303236;border-radius:4px;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.td-card:hover{transform:translateY(-2px);border-color:rgba(212,175,55,.55);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.td-thumb{position:relative;background:#fff;aspect-ratio:16/9;border-bottom:1px solid #303236}
+.td-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.td-badges{position:absolute;left:8px;top:8px;display:flex;gap:5px}
+.td-badge{font-size:10.5px;font-weight:bold;letter-spacing:.5px;padding:3px 8px;border-radius:999px;background:rgba(10,10,12,.9);border:1px solid currentColor}
+.td-badge.ev{color:var(--ice-l)}
+.td-badge.amg{color:var(--red-l)}
+.td-body{display:flex;flex-direction:column;flex:1;padding:14px 15px 15px}
+.td-name{margin:0;font-size:16px;line-height:1.35;letter-spacing:-.3px;color:#fff;min-height:43px}
+.td-meta{margin:5px 0 0;font-size:12px;color:#aeb5bf}
+.td-color{display:flex;align-items:center;gap:7px;margin:9px 0 0;font-size:12.5px;color:#cbd1d8}
+.td-swatch{width:13px;height:13px;flex:none;border-radius:50%;border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}
+.td-code{color:#8f959d;font-size:11.5px}
+.td-cta{display:flex;gap:6px;margin-top:auto;padding-top:12px}
+.td-cta a{flex:1;padding:9px 0;border:1px solid #5a6069;border-radius:3px;text-align:center;font-size:12.5px;color:#d6dde6;transition:border-color .15s ease,background .15s ease,color .15s ease}
+.td-cta a:hover,.td-cta a:focus-visible{border-color:var(--gold-l);color:#fff}
+.td-cta .book{background:linear-gradient(135deg,#f2d67e,#e5c158 45%,#cfa53c);border-color:#e5c158;color:#17140a;font-weight:bold}
+.td-cta .book:hover,.td-cta .book:focus-visible{background:linear-gradient(135deg,#ffe49a,#f0cd6a 45%,#d9b046);color:#17140a}
+.td-note{margin:20px 0 0;font-size:12px;line-height:1.7;color:#8f959d}
+@media(max-width:960px){.td-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+  .td-head{gap:12px}
+  .td-filters{order:1}
+  .td-who{order:2;text-align:left}
+  .td-grid{gap:10px}
+  .td-body{padding:12px 13px 13px}
+  .td-name{font-size:14.5px;min-height:40px}
+  .td-cta a{font-size:12px;padding:8px 0}
+}
+@media(max-width:430px){
+  .td-grid{grid-template-columns:1fr}
+  .td-name{min-height:0}
+}
+@media print{#testdrive{display:none!important}}

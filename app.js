@@ -653,3 +653,72 @@ if (bookCopyAgainBtn) bookCopyAgainBtn.addEventListener('click', () => {
     bookingStatus('선택된 내용을 직접 복사해 주세요.', false);
   }
 });
+
+/* ===== 5차 업그레이드 : 분당 정자 시승차 29대 ===== */
+const TD_BOOK = 'https://m.booking.naver.com/booking/13/bizes/1471458/items/6960733';
+const TD_TALK = 'https://open.kakao.com/o/sPaZvFyh';
+let tdCars = [], tdFilterDefs = [], tdActive = '전체';
+function tdYearText(car) { return car.year; }
+function tdCardHtml(car) {
+  const ev = car.filters.includes('전기차'), amg = car.filters.includes('AMG');
+  const color = car.color || {};
+  return '<article class="td-card">' +
+    '<div class="td-thumb">' +
+      '<img src="' + esc(car.image) + '" alt="' + esc(car.displayName) + '" width="800" height="450" loading="lazy" decoding="async">' +
+      '<div class="td-badges">' +
+        (ev ? '<span class="td-badge ev">EV</span>' : '') +
+        (amg ? '<span class="td-badge amg">AMG</span>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="td-body">' +
+      '<h3 class="td-name">' + esc(car.displayName) + '</h3>' +
+      '<p class="td-meta">' + esc(tdYearText(car)) + ' · ' + esc(car.body) + '</p>' +
+      '<p class="td-color"><span class="td-swatch" style="background:' + esc(color.hex || '#888') + '"></span>' +
+        esc(color.nameKr || '색상 확인') +
+        (color.code ? ' <span class="td-code">' + esc(color.code) + '</span>' : '') + '</p>' +
+      '<div class="td-cta">' +
+        '<a class="book" href="' + TD_BOOK + '" target="_blank" rel="noopener noreferrer">시승 예약</a>' +
+        '<a class="talk" href="' + TD_TALK + '" target="_blank" rel="noopener noreferrer">카톡 상담</a>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+function tdRenderChips() {
+  const box = $('tdFilters');
+  if (!box || !tdFilterDefs.length) return;
+  box.innerHTML = tdFilterDefs.map(f => {
+    const n = tdCars.filter(c => c.filters.includes(f.key)).length;
+    const cls = f.key === '전기차' ? ' ev' : f.key === 'AMG' ? ' amg' : '';
+    return '<button type="button" class="td-chip' + cls + '" data-key="' + esc(f.key) +
+      '" aria-pressed="' + (f.key === tdActive) + '">' + esc(f.label) +
+      '<small>' + n + '</small></button>';
+  }).join('');
+  box.onclick = e => {
+    const b = e.target.closest('button[data-key]');
+    if (!b || b.dataset.key === tdActive) return;
+    tdActive = b.dataset.key;
+    for (const x of box.querySelectorAll('button[data-key]')) x.setAttribute('aria-pressed', String(x === b));
+    tdRenderCars();
+  };
+}
+function tdRenderCars() {
+  const grid = $('tdGrid');
+  if (!grid) return;
+  const list = tdCars.filter(c => c.filters.includes(tdActive));
+  const count = $('tdCount');
+  if (count) count.textContent = tdActive === '전체' ?
+    '전체 ' + list.length + '대 · 연식과 색상은 실제 전시 차량 기준입니다' :
+    tdActive + ' ' + list.length + '대 · 전체 ' + tdCars.length + '대 중';
+  grid.innerHTML = list.map(tdCardHtml).join('');
+}
+loadJSON('testdrive.json').then(d => {
+  if (!$('tdGrid') || !d || !Array.isArray(d.cars)) return;
+  tdCars = d.cars;
+  tdFilterDefs = Array.isArray(d.filters) && d.filters.length ? d.filters :
+    [{key:'전체', label:'전체'}].concat(Array.from(new Set(tdCars.flatMap(c => c.filters.filter(k => k !== '전체')))).map(k => ({key:k, label:k})));
+  tdRenderChips();
+  tdRenderCars();
+}).catch(() => {
+  const count = $('tdCount');
+  if (count) count.textContent = '시승차 목록을 불러오지 못했습니다. GitHub Pages에서 확인해 주세요.';
+});
