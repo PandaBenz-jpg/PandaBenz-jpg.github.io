@@ -377,7 +377,7 @@ html{overflow-x:hidden}
 @media(max-width:420px){
   .hero img.hero-avatar{width:72px;height:72px}
   .hero-id{gap:11px}
-  .hero-id p{font-size:12.5px;line-height:1.5;letter-spacing:0}
+  .hero-id p{font-size:12px;line-height:1.5;letter-spacing:0}
 }
 @media(max-width:360px){
   .hero-id{flex-direction:column;align-items:flex-start;gap:10px}
