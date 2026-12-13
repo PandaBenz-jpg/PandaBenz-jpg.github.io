@@ -730,3 +730,20 @@ loadJSON('testdrive.json').then(d => {
   const count = $('tdCount');
   if (count) count.textContent = '시승차 목록을 불러오지 못했습니다. GitHub Pages에서 확인해 주세요.';
 });
+
+/* ===== 6차 : 첫 화면 전시장 배경 영상 (자동재생 · 절전/모션 최소화 배려) ===== */
+(function () {
+  const video = document.querySelector('.hero-video');
+  if (!video) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  video.muted = true;
+  if (reduce && reduce.matches) { try { video.removeAttribute('autoplay'); video.pause(); } catch (e) {} return; }
+  if (conn && conn.saveData) { try { video.removeAttribute('autoplay'); video.pause(); } catch (e) {} return; }
+  const play = () => { const p = video.play && video.play(); if (p && p.catch) p.catch(() => {}); };
+  video.setAttribute('playsinline', '');
+  play();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { try { video.pause(); } catch (e) {} } else { play(); }
+  });
+})();
