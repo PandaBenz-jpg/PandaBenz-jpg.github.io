@@ -422,3 +422,9 @@ html{overflow-x:hidden}
   .promo-table td.promo-col-cash,.promo-table td.promo-col-mbm{white-space:normal}
   .promo-net-sub{white-space:normal;font-size:11px}
 }
+@media(max-width:760px){
+  /* 모바일 : 두 예상가 칸은 라벨 한 줄 + 금액 + 조건 줄로 쌓아 읽기 쉽게 */
+  .promo-table td.promo-col-cash,.promo-table td.promo-col-mbm{display:block;padding-top:7px;padding-bottom:7px}
+  .promo-table td.promo-col-cash::before,.promo-table td.promo-col-mbm::before{display:block;max-width:none;margin:0 0 3px;font-size:10.5px;letter-spacing:.3px}
+  .promo-table td.promo-col-mbm{margin-top:4px;padding-left:14px}
+}
