@@ -513,7 +513,7 @@ function promoRowHtml(car) {
       '<span class="promo-net-sub">현금 할인 없음</span>');
   const mbmCell = max.pct - cashPct > 1e-9 ?
     '<span class="promo-net promo-net-mbm">' + manText(total - max.amount) + '</span>' +
-    '<span class="promo-net-sub"><span class="mbm-mark">MBM +' + pr.mbmPct + '%</span> 최대 ' + pctText(max.pct) + ' · -' + manText(max.amount) + '</span>' :
+    '<span class="promo-net-sub"><span class="mbm-tag">MBM +' + pr.mbmPct + '%</span> · 최대 ' + pctText(max.pct) + '</span>' :
     '<span class="promo-none">—</span><span class="promo-net-sub">MBM 금융 추가 할인 없음</span>';
   const chips = promoExtraChips(pr).map(c => '<span' + (c.hot ? ' class="hot"' : '') + ' title="' + esc(c.title) + '">' + esc(c.text) + '</span>').join('');
   return '<tr data-car="' + i + '"><th scope="row"><button type="button" class="promo-link" data-car="' + i + '">' + esc(car.year) + ' ' + esc(car.name) + '</button>' +

@@ -415,3 +415,10 @@ html{overflow-x:hidden}
 @media(max-width:760px){
   .hero .actions .btn{font-size:13.5px;line-height:1.3;word-break:keep-all}
 }
+.promo-net-sub{white-space:nowrap;font-size:10.5px}
+.promo-net-sub .mbm-tag{color:var(--ice-l);font-weight:bold}
+.promo-table td.promo-col-cash,.promo-table td.promo-col-mbm{white-space:nowrap}
+@media(max-width:760px){
+  .promo-table td.promo-col-cash,.promo-table td.promo-col-mbm{white-space:normal}
+  .promo-net-sub{white-space:normal;font-size:11px}
+}
