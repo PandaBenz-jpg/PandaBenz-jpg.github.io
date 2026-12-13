@@ -502,29 +502,34 @@ const promoFeaturedKeys = [
 ];
 function promoRowHtml(car) {
   const i = cars.indexOf(car), pr = promoModels[car.year + '|' + car.name] || {};
+  const total = car.price * 10000;
   const max = promoMaxInfo(car, pr);
-  const cash = pr.cashPct ? '<span class="cash-mark">' + pr.cashPct + '%</span>' :
-    pr.cashWon ? '<span class="cash-mark">' + manText(pr.cashWon) + '</span>' : '<span class="promo-none">—</span>';
-  const mbm = pr.mbmPct ? '<span class="mbm-mark">MBM +' + pr.mbmPct + '%</span>' : '<span class="promo-none">—</span>';
-  const maxCell = max.pct > 0.01 ?
-    '<span class="promo-maxpct"><span class="maxpct-label">최대할인</span><b>' + pctText(max.pct) + '</b></span>' +
-    '<span class="promo-max-detail">최대할인가 <b class="net-price">' + manText(car.price * 10000 - max.amount) + '</b>' +
-    '<span class="promo-max-cut">-' + manText(max.amount) + '</span></span>' :
-    '<span class="promo-none">—</span><span class="promo-max-detail">현금·금융 할인 없음</span>';
+  const cashPct = pr.cashPct || (pr.cashWon && total ? pr.cashWon / total * 100 : 0);
+  const cashAmount = Math.min(total, pr.cashPct ? Math.round(total * pr.cashPct / 100) : (pr.cashWon || 0));
+  const cashCell =
+    '<span class="promo-net promo-net-cash">' + manText(total - cashAmount) + '</span>' +
+    (cashAmount > 0 ?
+      '<span class="promo-net-sub"><span class="cash-mark">현금 ' + (pr.cashPct ? pctText(pr.cashPct) : manText(cashAmount)) + '</span> · -' + manText(cashAmount) + '</span>' :
+      '<span class="promo-net-sub">현금 할인 없음</span>');
+  const mbmCell = max.pct - cashPct > 1e-9 ?
+    '<span class="promo-net promo-net-mbm">' + manText(total - max.amount) + '</span>' +
+    '<span class="promo-net-sub"><span class="mbm-mark">MBM +' + pr.mbmPct + '%</span> 최대 ' + pctText(max.pct) + ' · -' + manText(max.amount) + '</span>' :
+    '<span class="promo-none">—</span><span class="promo-net-sub">MBM 금융 추가 할인 없음</span>';
   const chips = promoExtraChips(pr).map(c => '<span' + (c.hot ? ' class="hot"' : '') + ' title="' + esc(c.title) + '">' + esc(c.text) + '</span>').join('');
   return '<tr data-car="' + i + '"><th scope="row"><button type="button" class="promo-link" data-car="' + i + '">' + esc(car.year) + ' ' + esc(car.name) + '</button>' +
     '<small class="promo-class">' + esc(car.spec[0]) + ' · ' + esc(car.spec[1]) + '</small></th>' +
     '<td data-label="정상가"><span class="promo-price">' + car.price.toLocaleString('ko-KR') + '만원</span></td>' +
-    '<td data-label="현금 할인">' + cash + '</td>' +
-    '<td data-label="MBM 금융">' + mbm + '</td>' +
-    '<td data-label="최대 할인">' + maxCell + '</td>' +
+    '<td data-label="현금 예상가" class="promo-col-cash">' + cashCell + '</td>' +
+    '<td data-label="MBM 금융 시 예상가" class="promo-col-mbm">' + mbmCell + '</td>' +
     '<td data-label="추가 혜택"><span class="chips">' + (chips || '<span class="promo-none">상담 시 안내</span>') + '</span></td></tr>';
 }
 function promoTableHtml(label, caption, list) {
   return '<p class="promo-caption">' + caption + '</p>' +
     '<div class="promo-table-wrap"><table class="promo-table" aria-label="' + esc(label) + '">' +
-    '<thead><tr><th scope="col">모델</th><th scope="col">정상가</th><th scope="col">현금 할인</th>' +
-    '<th scope="col">MBM 금융 할인</th><th scope="col">최대 할인</th><th scope="col">추가 혜택</th></tr></thead>' +
+    '<thead><tr><th scope="col">모델</th><th scope="col">정상가</th>' +
+    '<th scope="col" class="promo-col-cash">현금 예상가<small>현금 할인만 적용</small></th>' +
+    '<th scope="col" class="promo-col-mbm">MBM 금융 시 예상가<small>현금 + MBM 금융 할인</small></th>' +
+    '<th scope="col">추가 혜택</th></tr></thead>' +
     '<tbody>' + list.map(promoRowHtml).join('') + '</tbody></table></div>';
 }
 function renderPromoFeatured() {
@@ -554,7 +559,7 @@ function renderPromoRows() {
     return;
   }
   box.innerHTML = promoTableHtml('2026년 12월 전 차종 판매조건',
-    '2026년 12월 전 차종 판매조건 · 모델을 누르면 견적 계산기로 이동합니다 · MBM 금융 할인은 일반할부·MBM JC 이용 시 적용', list);
+    '2026년 12월 전 차종 판매조건 · 모델을 누르면 견적 계산기로 이동합니다 · MBM 금융 시 예상가는 일반할부·MBM JC 이용 시 기준이며, MBM 추가 할인이 없는 차종은 ‘—’로 표시했습니다', list);
 }
 function renderPromoTable() {
   if (!$('promoSummary') || !$('promoFull')) return;
