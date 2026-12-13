@@ -358,8 +358,8 @@ html{overflow-x:hidden}
 .hero-copy h1{text-shadow:0 2px 22px rgba(0,0,0,.6);margin:20px 0 18px}
 .hero-copy>p{color:#dde2e8;text-shadow:0 1px 12px rgba(0,0,0,.7)}
 /* 작은 원형 프로필 + 전시장·직함 정보를 한 줄에 나란히 */
-.hero-id{display:flex;align-items:center;gap:14px;margin:0 0 4px}
-.hero img.hero-avatar{flex:0 0 auto;width:64px;height:64px;max-height:none;min-height:0;object-fit:cover;object-position:center 18%;background:#15171a;border:2px solid rgba(212,175,55,.82);border-radius:50%;padding:0;box-shadow:0 0 0 3px rgba(10,11,13,.5),0 8px 22px rgba(0,0,0,.55)}
+.hero-id{display:flex;align-items:center;gap:16px;margin:0 0 4px}
+.hero img.hero-avatar{flex:0 0 auto;width:90px;height:90px;max-height:none;min-height:0;object-fit:cover;object-position:center 18%;background:#15171a;border:2px solid rgba(212,175,55,.82);border-radius:50%;padding:0;box-shadow:0 0 0 3px rgba(10,11,13,.5),0 8px 22px rgba(0,0,0,.55)}
 .hero-id p{margin:0;color:#dde2e8;font-size:15px;line-height:1.55;letter-spacing:.2px;text-shadow:0 1px 12px rgba(0,0,0,.75);word-break:keep-all;overflow-wrap:break-word}
 .hero .actions{margin-top:24px}
 @media(max-width:760px){
@@ -370,12 +370,14 @@ html{overflow-x:hidden}
   .hero-copy{max-width:none;width:100%}
   .hero-copy h1{letter-spacing:-1.5px;margin:14px 0 14px}
   .hero-id{gap:12px;margin-bottom:2px}
-  .hero img.hero-avatar{width:58px;height:58px}
+  .hero img.hero-avatar{width:74px;height:74px}
   .hero-id p{font-size:13px;line-height:1.5}
   .hero .actions{margin-top:20px;gap:10px}
 }
 @media(max-width:420px){
-  .hero img.hero-avatar{width:56px;height:56px}
+  .hero img.hero-avatar{width:72px;height:72px}
+  .hero-id{gap:11px}
+  .hero-id p{font-size:12.5px;line-height:1.5;letter-spacing:0}
 }
 @media(max-width:360px){
   .hero-id{flex-direction:column;align-items:flex-start;gap:10px}
