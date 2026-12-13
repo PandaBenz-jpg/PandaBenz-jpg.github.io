@@ -509,7 +509,7 @@ function promoRowHtml(car) {
   const cashCell =
     '<span class="promo-net promo-net-cash">' + manText(total - cashAmount) + '</span>' +
     (cashAmount > 0 ?
-      '<span class="promo-net-sub"><span class="cash-mark">현금 ' + (pr.cashPct ? pctText(pr.cashPct) : manText(cashAmount)) + '</span> · -' + manText(cashAmount) + '</span>' :
+      '<span class="promo-net-sub"><span class="cash-mark">' + (pr.cashPct ? '현금 ' + pctText(pr.cashPct) + ' · -' + manText(cashAmount) : '현금 할인 ' + manText(cashAmount)) + '</span></span>' :
       '<span class="promo-net-sub">현금 할인 없음</span>');
   const mbmCell = max.pct - cashPct > 1e-9 ?
     '<span class="promo-net promo-net-mbm">' + manText(total - max.amount) + '</span>' +
