@@ -134,6 +134,11 @@ function refreshJC() {
     $('rate').value = '';
     rateMode = 'unset';
     rateInfo = '';
+    // JC 대상이 아니라서 현금으로 되돌릴 때는 JC용으로 맞춰졌던 할부 조건도 기본값으로 되돌린다.
+    $('down').value = '30';
+    $('months').innerHTML = '<option>24</option><option>36</option><option>48</option><option selected>60</option>';
+    $('jcCustomer').value = 'standard';
+    $('rateHint').textContent = '';
   }
   if (!allowed && jcMenuOption.parentNode) jcMenuOption.remove();
   $('jcStatus').textContent = allowed ? 'MBM JC 대상 차종입니다. 적용 금리는 기간 및 조건별로 다릅니다.' :
@@ -293,6 +298,8 @@ function calc() {
       const label = autoRate() ? '자동 적용' : '직접 입력';
       details += `<p><b>적용 연 금리 ${pct(rate)}</b> (${label})<br>할부 기간 ${months}개월<br>선수금 ${fmt(down)}<br>할부 원금 ${fmt(principal)}<br>예상 월 납입금 ${fmt(m)}<br>총 예상 이자 ${fmt(Math.max(0,m*months-principal))}</p>`;
     }
+  } else {
+    $('rateHint').textContent = '';
   }
   $('details').innerHTML = details;
 }
@@ -337,6 +344,16 @@ $('modelClass').addEventListener('change', () => {
   render();
 }));
 $('more').onclick = () => { limit += 12; render(); };
+function applyCarChange() {
+  // 차종을 바꾸면 먼저 새 차종의 JC 가능 여부로 구매 방식을 확정하고(refreshJC),
+  // 그 구매 방식 기준으로 할인 → 금리 → 견적 순서로 다시 계산한다.
+  refreshJC();
+  setTerms();
+  applyZeroInterestDefaults();
+  applyAutoDiscount(true);
+  syncRate(true);
+  calc();
+}
 function selectCarIndex(index) {
   if (!Number.isInteger(index) || index < 0 || index >= cars.length) return;
   const changed = $('car').value !== String(index);
@@ -345,9 +362,7 @@ function selectCarIndex(index) {
     $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = false;
   }
   $('car').value = String(index);
-  applyAutoDiscount(true);
-  syncRate(changed);
-  calc();
+  applyCarChange();
   if (location.hash !== '#estimate') history.replaceState(history.state,'','#estimate');
   $('estimateTitle').focus({preventScroll:true});
   $('estimate').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
@@ -363,7 +378,8 @@ $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 
   if (id === 'car') {
     clearColors();
     $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = false;
-    applyAutoDiscount(true);
+    applyCarChange();
+    return;
   }
   if (id === 'pay') {
     setTerms();
