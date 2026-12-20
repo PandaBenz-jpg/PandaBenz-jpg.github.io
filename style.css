@@ -428,3 +428,150 @@ html{overflow-x:hidden}
   .promo-table td.promo-col-cash::before,.promo-table td.promo-col-mbm::before{display:block;max-width:none;margin:0 0 3px;font-size:10.5px;letter-spacing:.3px}
   .promo-table td.promo-col-mbm{margin-top:4px;padding-left:14px}
 }
+
+/* ===== 6차 : 차대번호(VIN) 조회 페이지 (/vin/) ===== */
+.vin-page .vin-main{max-width:1040px}
+.vin-page .vin-eyebrow{color:var(--gold-l)}
+.vin-page nav a.active{color:var(--gold-l);font-weight:bold;text-underline-offset:4px;text-decoration:underline;text-decoration-color:var(--gold)}
+.vin-page section.vin-hero{padding:44px 0 0}
+.vin-page section.vin-lookup{padding:22px;margin-top:24px;background:linear-gradient(180deg,#1b1d20 0%,#141519 100%);border:1px solid rgba(212,175,55,.4);border-radius:8px;box-shadow:0 18px 44px rgba(0,0,0,.32);scroll-margin-top:15px}
+.vin-page section.vin-sec{padding:46px 0 0;scroll-margin-top:15px}
+.vin-hero h1{font-size:clamp(30px,5vw,54px);line-height:1.18;letter-spacing:-1.5px;margin:12px 0 14px}
+.vin-hero h1 span{color:var(--gold-l)}
+.vin-lead{font-size:16px;line-height:1.7;color:#d3d7dc;max-width:760px;margin:0 0 16px;word-break:keep-all}
+.vin-lead b{color:#fff}
+.vin-trust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.vin-trust li{font-size:12px;line-height:1.35;color:var(--gold-l);border:1px solid rgba(212,175,55,.36);background:rgba(212,175,55,.07);border-radius:999px;padding:5px 11px}
+.vin-lookup-head h2{font-size:clamp(22px,3vw,30px);margin:4px 0 16px}
+.vin-form label{display:block;font-size:13px;font-weight:bold;color:var(--gold-l);letter-spacing:.2px;margin-bottom:8px}
+.vin-form label small{font-weight:normal;color:#9aa1aa;font-size:12px}
+.vin-row{display:flex;gap:10px}
+.vin-row input{flex:1 1 auto;width:100%;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(16px,3.2vw,22px);font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;background:#0e0f11;border:1px solid #6b6650;border-radius:4px;padding:13px 14px;color:#fff}
+.vin-row input::placeholder{color:#6f7680;font-weight:normal;letter-spacing:.5px}
+.vin-row input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.22)}
+.vin-row .btn{flex:0 0 auto;min-width:112px;font-weight:bold;white-space:nowrap}
+.vin-examples{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#9aa1aa}
+.vin-ex-chip{background:#16181c;border:1px solid #3d4046;color:#dfe3e8;font:inherit;font-size:12px;line-height:1.4;padding:7px 10px;border-radius:999px;cursor:pointer;text-align:left;max-width:100%;overflow-wrap:anywhere}
+.vin-ex-chip b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--gold-l);font-weight:bold;margin-left:4px}
+.vin-ex-chip:hover,.vin-ex-chip:focus-visible{border-color:var(--gold);background:rgba(212,175,55,.1);color:#fff}
+.vin-privacy{margin:12px 0 0;font-size:12px;line-height:1.6;color:#9aa1aa;word-break:keep-all}
+.vin-status{min-height:1.4em;margin:8px 0 0;font-size:13px;font-weight:bold;line-height:1.5;word-break:keep-all}
+.vin-status.error{color:var(--red-l)}
+.vin-status.warn{color:var(--gold-l)}
+.vin-status.ok{color:#7ee2a8}
+.vin-result{margin-top:22px;padding-top:20px;border-top:1px solid #3c3f44;scroll-margin-top:15px}
+.vin-result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.vin-result-title{min-width:0}
+.vin-result h2{font-size:clamp(22px,3.6vw,32px);line-height:1.25;letter-spacing:-.5px;margin:4px 0 4px;color:#fff;overflow-wrap:anywhere}
+.vin-result-sub{margin:0 0 10px;font-size:13px;color:var(--gold-l);font-weight:bold}
+.vin-result-vin{margin:0 0 8px}
+.vin-code{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:clamp(14px,2.8vw,19px);font-weight:bold;letter-spacing:1px;background:#0e0f11;border:1px solid #3d4046;border-radius:4px;padding:6px 10px;line-height:1.3;overflow-wrap:anywhere}
+.vin-code .seg-wmi{color:var(--ice-l)}
+.vin-code .seg-model{color:var(--gold-l)}
+.vin-code .seg-year{color:var(--red)}
+.vin-code .seg-plant{color:#fff}
+.vin-code .seg-serial{color:#9fa8b3}
+.vin-result-badges{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.vin-badge{display:inline-block;font-size:11px;font-weight:bold;line-height:1.4;padding:2px 9px;border-radius:999px;border:1px solid #4a4e55;color:#dfe3e8;background:#1a1c20}
+.vin-badge.ice{border-color:rgba(56,189,248,.55);color:var(--ice-l);background:rgba(56,189,248,.1)}
+.vin-badge.gold{border-color:rgba(212,175,55,.55);color:var(--gold-l);background:rgba(212,175,55,.1)}
+.vin-badge.red{border-color:rgba(255,77,79,.55);color:var(--red-l);background:rgba(255,77,79,.1)}
+.vin-result-actions{flex:0 0 auto}
+.vin-breakdown{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 16px}
+.vin-part{padding:13px 12px;background:#111215;border:1px solid #303236;border-top:2px solid #4a4e55;border-radius:5px;min-width:0}
+.vin-part.p-wmi{border-top-color:var(--ice)}
+.vin-part.p-model{border-top-color:var(--gold)}
+.vin-part.p-year{border-top-color:var(--red)}
+.vin-part.p-plant{border-top-color:#e8e9eb}
+.vin-part.p-serial{border-top-color:#6b7280}
+.vin-pos{display:block;font-size:11px;letter-spacing:1px;color:#98a1ab;font-weight:bold}
+.vin-part strong{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:18px;line-height:1.3;color:#fff;margin:3px 0 7px;overflow-wrap:anywhere}
+.vin-part h3{margin:0 0 4px;font-size:12.5px;color:var(--gold-l);letter-spacing:.2px}
+.vin-part p{margin:0;font-size:12px;line-height:1.55;color:#c3c5c8;word-break:keep-all;overflow-wrap:anywhere}
+.vin-nhtsa{margin:14px 0 16px;padding:14px 16px;background:#0f141a;border:1px solid rgba(56,189,248,.32);border-radius:6px}
+.vin-nhtsa-title{margin:0 0 8px;font-size:13px;color:var(--ice-l);letter-spacing:.2px}
+.vin-nhtsa-title small{font-weight:normal;color:#8ba6b8;font-size:11px;margin-left:4px}
+.vin-nhtsa-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px 14px;margin:0;padding:0;list-style:none}
+.vin-nhtsa-list .k{display:block;font-size:11px;color:#8f9aa6;line-height:1.4}
+.vin-nhtsa-list .v{display:block;font-size:13.5px;font-weight:bold;color:#eef2f6;line-height:1.4;overflow-wrap:anywhere}
+.vin-nhtsa-note{margin:8px 0 0;font-size:12px;line-height:1.55;color:#9aa6b2;word-break:keep-all}
+.vin-actions-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vin-card{padding:18px 17px;background:#1b1d20;border:1px solid #303236;border-radius:6px;min-width:0}
+.vin-card-recall{border-top:2px solid var(--red)}
+.vin-card-parts{border-top:2px solid var(--ice)}
+.vin-card-consult{margin-top:12px;border-top:2px solid var(--gold);background:linear-gradient(135deg,rgba(212,175,55,.13),rgba(27,29,32,.92) 55%)}
+.vin-card-tag{display:block;font-size:11px;letter-spacing:1.4px;font-weight:bold;color:#9aa1aa}
+.vin-card h3{margin:6px 0 8px;font-size:17px;line-height:1.4;color:#fff;letter-spacing:-.2px;word-break:keep-all}
+.vin-card p{margin:0 0 12px;font-size:13px;line-height:1.65;color:#c6c9cd;word-break:keep-all}
+.vin-card p b{color:#fff}
+.vin-card small{display:block;margin-top:10px;font-size:11.5px;line-height:1.55;color:#8f98a3;word-break:keep-all}
+.vin-card-btns{display:flex;flex-wrap:wrap;gap:8px}
+.vin-card .btn{padding:9px 13px;font-size:13px;line-height:1.35}
+.vin-card-consult .btn.primary{flex:1 1 100%}
+.vin-sec-lead{font-size:14px;line-height:1.7;color:#c3c6ca;max-width:760px;margin:-6px 0 16px;word-break:keep-all}
+.vin-sec-lead b{color:var(--gold-l);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.5px}
+.vin-where-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.vin-where-card{padding:18px 16px 16px;background:#1b1d20;border:1px solid #303236;border-left:2px solid var(--gold);border-radius:5px;min-width:0}
+.vin-where-num{display:block;font-size:11px;font-weight:bold;letter-spacing:1.5px;color:var(--gold-l);margin-bottom:6px}
+.vin-where-card h3{margin:0 0 6px;font-size:16px;color:#fff;line-height:1.4}
+.vin-where-card p{margin:0;font-size:13px;line-height:1.65;color:#c3c5c8;word-break:keep-all}
+.vin-sample{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:12px;background:#111215;border:1px solid #303236;border-radius:6px}
+.vin-sample>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 10px;border-radius:4px;border:1px solid #3a3d43;background:#17191d;min-width:0}
+.vin-sample b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px;letter-spacing:1px;line-height:1.2}
+.vin-sample small{font-size:10.5px;color:#98a1ab;white-space:nowrap}
+.vin-sample .seg-wmi b{color:var(--ice-l)}
+.vin-sample .seg-model b{color:var(--gold-l)}
+.vin-sample .seg-year b{color:var(--red)}
+.vin-sample .seg-plant b{color:#fff}
+.vin-sample .seg-serial b{color:#9fa8b3}
+.vin-read-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.vin-read-card{padding:17px 16px;background:#1b1d20;border:1px solid #303236;border-radius:5px;min-width:0}
+.vin-read-pos{display:inline-block;font-size:11px;font-weight:bold;letter-spacing:.8px;color:var(--ice-l);border:1px solid rgba(56,189,248,.4);background:rgba(56,189,248,.08);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.vin-read-card h3{margin:0 0 6px;font-size:16px;color:#fff;line-height:1.4}
+.vin-read-card p{margin:0;font-size:13px;line-height:1.7;color:#c3c5c8;word-break:keep-all}
+.vin-read-card p b{color:var(--gold-l);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.3px}
+.vin-faq{display:grid;gap:8px}
+.vin-faq details{background:#1b1d20;border:1px solid #303236;border-radius:5px;overflow:hidden}
+.vin-faq details[open]{border-color:rgba(212,175,55,.5)}
+.vin-faq summary{position:relative;list-style:none;cursor:pointer;padding:14px 42px 14px 16px;font-size:14.5px;font-weight:bold;line-height:1.5;color:#f4f4f4;word-break:keep-all}
+.vin-faq summary::-webkit-details-marker{display:none}
+.vin-faq summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:19px;font-weight:normal;color:var(--gold-l);line-height:1}
+.vin-faq details[open] summary::after{content:"−"}
+.vin-faq details p{margin:0;padding:0 16px 16px;font-size:13.5px;line-height:1.75;color:#c3c5c8;word-break:keep-all}
+.vin-faq summary:focus-visible{outline:2px solid var(--gold-l);outline-offset:-2px}
+.vin-page .vin-consult-band{padding-bottom:56px}
+.vin-consult-band p{font-size:14px;line-height:1.7;max-width:760px;word-break:keep-all;margin:0 0 14px;color:#c6c9cd}
+.vin-consult-band p b{color:var(--gold-l)}
+.vin-page .vin-consult-band .vin-consult-meta{margin:14px 0 0;font-size:12px;color:#9aa1aa}
+.vin-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);max-width:calc(100vw - 32px);background:#e8e9eb;color:#111;font-size:13px;font-weight:bold;line-height:1.45;padding:11px 16px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:50;text-align:center;word-break:keep-all}
+.vin-toast.show{opacity:1;transform:translate(-50%,0)}
+.vin-toast.fail{background:var(--red);color:#fff}
+@media(max-width:860px){
+  .vin-breakdown{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vin-part.p-serial{grid-column:1/-1}
+}
+@media(max-width:760px){
+  .vin-actions-grid,.vin-read-grid{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .vin-page section.vin-hero{padding:28px 0 0}
+  .vin-page section.vin-lookup{padding:18px 15px;margin-top:18px}
+  .vin-page section.vin-sec{padding:38px 0 0}
+  .vin-page section.vin-consult-band{padding-bottom:42px}
+  .vin-page .vin-consult-band .vin-consult-meta{margin-top:12px}
+  .vin-lead{font-size:14.5px}
+  .vin-where-grid{grid-template-columns:1fr}
+  .vin-toast{bottom:66px}
+}
+@media(max-width:560px){
+  .vin-row{flex-direction:column}
+  .vin-row .btn{width:100%}
+  .vin-ex-chip{width:100%;border-radius:6px}
+  .vin-result-actions{width:100%}
+  .vin-result-actions .btn{width:100%}
+  .vin-sample{gap:4px;padding:10px 8px}
+  .vin-sample>span{flex:1 1 auto;padding:7px 8px}
+  .vin-sample b{font-size:15px}
+  .vin-sample small{font-size:10px}
+  .vin-part strong{font-size:16px}
+}
