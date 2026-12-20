@@ -217,8 +217,8 @@
     let modelDesc;
     if (d.known) {
       modelDesc = d.isLetterFormat
-        ? d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 세부 코드 ' + d.variant + ' · 모델 번호 ' + d.seriesCode.replace(/[^0-9A-Z]/g, '').slice(0, 3) + '.' + d.variant
-        : d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 모델 번호 ' + d.seriesCode + '.' + d.variant + ' (세부 트림·사양 코드 ' + d.variant + ')';
+        ? d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 최신 영문 형식 · 세부 코드 ' + d.variant
+        : d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 모델 번호 ' + d.vds.slice(0, 3) + '.' + d.variant + ' (세부 트림·사양 코드 ' + d.variant + ')';
     } else {
       modelDesc = '등록된 차종 계열 코드와 일치하지 않아요. 입력값을 확인하거나 NHTSA 보조 정보·최형안 부장에게 문의해 주세요.';
     }
