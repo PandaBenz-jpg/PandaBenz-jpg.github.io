@@ -364,8 +364,8 @@ html{overflow-x:hidden}
 .hero .actions{margin-top:24px}
 @media(max-width:760px){
   .hero{justify-items:start;align-content:start;min-height:clamp(520px,78vh,700px);padding:30px 16px 38px}
-  .hero-video{object-position:center 56%;filter:brightness(1.2) saturate(1.16) contrast(1.04)}
-  .hero-scrim{background:linear-gradient(180deg,rgba(8,9,11,.93) 0%,rgba(8,9,11,.82) 26%,rgba(8,9,11,.64) 52%,rgba(8,9,11,.72) 80%,#0e0f11 100%),linear-gradient(0deg,rgba(212,175,55,.12),rgba(212,175,55,0) 38%)}
+  .hero-video{object-position:60% 56%;filter:brightness(1.38) saturate(1.2) contrast(1.08)}
+  .hero-scrim{background:linear-gradient(180deg,rgba(8,9,11,.9) 0%,rgba(8,9,11,.76) 22%,rgba(8,9,11,.48) 50%,rgba(8,9,11,.54) 78%,#0e0f11 100%),linear-gradient(0deg,rgba(212,175,55,.12),rgba(212,175,55,0) 38%)}
   .hero .btn:not(.primary){background:rgba(9,10,12,.62);border-color:rgba(255,255,255,.34)}
   .hero-copy{max-width:none;width:100%}
   .hero-copy h1{letter-spacing:-1.5px;margin:14px 0 14px}
