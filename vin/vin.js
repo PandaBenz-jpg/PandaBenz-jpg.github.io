@@ -20,7 +20,7 @@
     LE4: ['베이징 벤츠 (BBAC)', '중국 생산 차량 (E-클래스 롱휠베이스·GLC 등)']
   };
 
-  /* 4~6자리 숫자 모델 계열 (구형 숫자 형식) → [계열명, 섀시 코드, 생산 연도] */
+  /* 4~6자리 기존 3자리 숫자 모델 코드 → [계열명, 섀시 코드, 생산 연도] */
   const SERIES = {
     '117': ['CLA', 'C117', '2013~2019'],
     '118': ['CLA', 'C118', '2019~'],
@@ -65,7 +65,7 @@
     '465': ['G-클래스 신형 · G 580', 'W465', '2024~']
   };
 
-  /* 4~5자리 영문 모델 계열 (최신 영문 형식) → [계열명, 섀시 코드, 생산 연도] */
+  /* 4~5자리 신형 2자리 모델 코드 (영문 또는 숫자+영문 · 예: LF, 6G, 5J, 4N, 4M) → [계열명, 섀시 코드, 생산 연도] */
   const LETTER_SERIES = {
     LF: ['E-클래스', 'W214', '2023~'],
     ZF: ['E-클래스', 'W213', '2016~2023'],
@@ -164,23 +164,34 @@
     const wmiCode = vin.slice(0, 3);
     const wmi = WMI[wmiCode] || null;
     const vds = vin.slice(3, 9);
-    const isLetterFormat = /^[A-Z]{2}$/.test(vin.slice(3, 5));
     const isUS = wmiCode === '4JG' || wmiCode === '55S';
 
+    /* 1) 등록된 신형 2자리 코드(영문·숫자 포함: LF, 6G, 5J, 4N, 4M …)를 먼저 대조 */
+    const key2 = vin.slice(3, 5);
+    /* 2) 다음으로 기존 3자리 숫자 모델 코드를 대조 */
+    const key3 = vin.slice(3, 6);
+
     let seriesName = '', seriesCode = '', seriesYears = '', variant = '', known = false;
-    if (isLetterFormat) {
-      const key = vin.slice(3, 5);
+    let modelFormat = 'unknown';
+    const s2 = LETTER_SERIES[key2];
+    if (s2) {
+      modelFormat = 'modern';
       variant = vin.slice(5, 9);
-      const s = LETTER_SERIES[key];
-      if (s) { seriesName = s[0]; seriesCode = s[1]; seriesYears = s[2]; known = true; }
-      else { seriesCode = key; }
-    } else {
-      const key = vin.slice(3, 6);
+      seriesName = s2[0]; seriesCode = s2[1]; seriesYears = s2[2]; known = true;
+    } else if (/^[0-9]{3}$/.test(key3) && SERIES[key3]) {
+      const s3 = SERIES[key3];
+      modelFormat = 'numeric';
       variant = vin.slice(6, 9);
-      const s = SERIES[key];
-      if (s) { seriesName = s[0]; seriesCode = s[1]; seriesYears = s[2]; known = true; }
-      else { seriesCode = key; }
+      seriesName = s3[0]; seriesCode = s3[1]; seriesYears = s3[2]; known = true;
+    } else {
+      /* 둘 다 미등록 — 구형으로 단정하지 않고 차종 확인 필요로 둔다 */
+      modelFormat = 'unknown';
+      known = false;
+      seriesName = '';
+      seriesCode = /^[0-9]{3}$/.test(key3) ? key3 : key2;
+      variant = vin.slice(6, 9);
     }
+    const isLetterFormat = modelFormat === 'modern';
 
     const yearChar = vin.slice(9, 10);
     let yearValue = null;
@@ -190,7 +201,7 @@
     const plantText = (isUS && US_PLANT[plantChar]) || PLANT[plantChar] || '';
     const serial = vin.slice(11, 17);
 
-    return { vin, wmiCode, wmi, vds, isLetterFormat, isUS, seriesName, seriesCode, seriesYears, variant, known, yearChar, yearValue, plantChar, plantText, serial };
+    return { vin, wmiCode, wmi, vds, isLetterFormat, modelFormat, isUS, seriesName, seriesCode, seriesYears, variant, known, yearChar, yearValue, plantChar, plantText, serial };
   }
 
   function yearDescription(d) {
@@ -198,7 +209,10 @@
       return d.yearValue + '년형 (연식 코드 ' + d.yearChar + ') · 10번째 자리 기준이라 등록증의 모델연도와 1년 정도 차이 날 수 있어요.';
     }
     if (/[0-9]/.test(d.yearChar)) {
-      return '10번째 자리가 숫자(' + d.yearChar + ')인 구형 형식이에요. 구형 형식에서는 보통 연식 자리가 아니라 좌핸들 등 구분 표시(보통 1)라서, 정확한 연식은 자동차등록증의 모델연도를 확인해 주세요.';
+      if (d.modelFormat === 'unknown') {
+        return '10번째 자리가 숫자(' + d.yearChar + ')라 연식 코드로 읽지 못했어요. 정확한 연식은 자동차등록증의 모델연도를 확인해 주세요.';
+      }
+      return '10번째 자리가 숫자(' + d.yearChar + ')인 기존 숫자 모델 코드 형식이에요. 이 형식에서는 보통 연식 자리가 아니라 좌핸들 등 구분 표시(보통 1)라서, 정확한 연식은 자동차등록증의 모델연도를 확인해 주세요.';
     }
     return '연식 코드로 읽을 수 없는 문자예요. 자동차등록증의 모델연도를 확인해 주세요.';
   }
@@ -208,28 +222,34 @@
       ? d.seriesName
       : (d.wmi ? '차종 확인 필요 (' + esc(d.seriesCode) + ')' : '차대번호 해독 결과');
     const title = d.seriesName ? '메르세데스-벤츠 ' + d.seriesName : (d.wmi ? '메르세데스-벤츠 · ' + titleSuffix : '차대번호 해독 결과');
-    const sub = d.known ? d.seriesCode + ' · ' + d.seriesYears : (d.wmi ? '등록된 차종 코드와 일치하지 않음' : '벤츠 차대번호가 아닐 수 있음');
+    const sub = d.known ? d.seriesCode + ' · ' + d.seriesYears : (d.wmi ? '차종 확인 필요 · 등록된 차종 코드와 일치하지 않음' : '벤츠 차대번호가 아닐 수 있음');
 
     const wmiDesc = d.wmi
       ? d.wmi[0] + ' · ' + d.wmi[1]
       : '등록되지 않은 제조사 코드예요. 벤츠 차대번호(WDB·WDD·W1K·W1N·4JG 등)가 아닐 수 있어요.';
 
     let modelDesc;
-    if (d.known) {
-      modelDesc = d.isLetterFormat
-        ? d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 최신 영문 형식 · 세부 코드 ' + d.variant
-        : d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 모델 번호 ' + d.vds.slice(0, 3) + '.' + d.variant + ' (세부 트림·사양 코드 ' + d.variant + ')';
+    if (d.known && d.modelFormat === 'modern') {
+      modelDesc = d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 신형 2자리 코드 형식(' + d.vds.slice(0, 2) + ') · 세부 코드 ' + d.variant;
+    } else if (d.known) {
+      modelDesc = d.seriesName + ' (' + d.seriesCode + ', ' + d.seriesYears + ') · 기존 3자리 숫자 모델 코드 ' + d.vds.slice(0, 3) + '.' + d.variant + ' (세부 트림·사양 코드 ' + d.variant + ')';
     } else {
-      modelDesc = '등록된 차종 계열 코드와 일치하지 않아요. 입력값을 확인하거나 NHTSA 보조 정보·최형안 부장에게 문의해 주세요.';
+      modelDesc = '등록된 차종 계열 코드(' + (d.seriesCode || '없음') + ')와 일치하지 않아 차종 확인이 필요해요. 차대번호를 다시 확인하시고 NHTSA 보조 정보·최형안 부장에게 문의해 주세요.';
     }
 
     const plantDesc = d.plantText || '목록에 없는 공장 코드(' + esc(d.plantChar) + ')예요. NHTSA 보조 정보 또는 최형안 부장에게 확인해 주세요.';
 
     const badges = [];
-    badges.push('<span class="vin-badge ' + (d.isLetterFormat ? 'ice' : 'gold') + '">' + (d.isLetterFormat ? '최신 영문 형식' : '구형 숫자 형식') + '</span>');
+    if (d.modelFormat === 'modern') {
+      badges.push('<span class="vin-badge ice">신형 2자리 코드 형식</span>');
+    } else if (d.modelFormat === 'numeric') {
+      badges.push('<span class="vin-badge gold">기존 숫자 모델 코드</span>');
+    } else {
+      badges.push('<span class="vin-badge">차종 확인 필요</span>');
+    }
     if (d.yearValue) badges.push('<span class="vin-badge red">' + d.yearValue + '년형</span>');
 
-    const browserTitle = '메르세데스-벤츠 ' + (d.seriesName || '차대번호 조회');
+    const browserTitle = '메르세데스-벤츠 ' + (d.seriesName || (d.wmi ? '차종 확인 필요' : '차대번호 조회'));
 
     resultBox.innerHTML =
       '<div class="vin-result-head">' +
@@ -358,7 +378,7 @@
     if (!d.wmi) {
       setStatus('벤츠 차대번호 시작 코드(WDB·WDD·WDC·W1K·W1N·4JG 등)와 달라요. 해독 결과를 참고용으로 보여 드릴게요.', 'warn');
     } else if (!d.known) {
-      setStatus('차대번호를 해독했지만 차종 계열 코드가 목록에 없어요. NHTSA 보조 정보를 함께 확인해 주세요.', 'warn');
+      setStatus('차대번호를 해독했지만 차종 계열 코드가 목록에 없어 차종 확인이 필요해요. NHTSA 보조 정보를 함께 확인해 주세요.', 'warn');
     } else {
       setStatus('차대번호 ' + vin + '를 해독했어요.', 'ok');
     }
