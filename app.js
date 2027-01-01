@@ -32,6 +32,7 @@ function promoSummaryLine(pr, car) {
   if (pr.zeroInterest) parts.push('무이자 0%');
   else if (pr.jc) parts.push('JC 저금리');
   if (pr.ew) parts.push('보증연장');
+  if (pr.e300TradeUpPct) parts.push('E 300 특별 트레이드인 +' + pr.e300TradeUpPct + '%');
   return parts.join(' · ');
 }
 
@@ -194,7 +195,7 @@ function updatePromoUI() {
   if (pr.extra) lines.push(pr.extra);
   lines.push('계약 후 7일 이내 입금 시 ' + (isTEVModel(car) ? '골프백 또는 폴딩 체어(2개)' : '보스턴백 또는 캠핑 테이블·피크닉 블랭킷') + ' 증정');
   if (lines.length) {
-    box.innerHTML = '<strong>12월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
+    box.innerHTML = '<strong>1월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
     box.hidden = false;
   } else {
     box.hidden = true;
@@ -208,6 +209,8 @@ function updatePromoUI() {
   $('chkSSpecialWrap').hidden = !pr.sSpecial;
   $('chkConquestWrap').hidden = !pr.conquestPct;
   $('chkConquestLabel').textContent = '타사 프리미엄 보유 (Conquest +' + pr.conquestPct + '% · 재구매와 중복 불가)';
+  $('chkE300TUWrap').hidden = !pr.e300TradeUpPct;
+  $('chkE300TU').disabled = $('chkConquest').checked;
   $('resetAutoDiscount').hidden = autoDiscount;
 }
 
@@ -228,6 +231,7 @@ function applyAutoDiscount(force = false) {
     pctSum += pr.tradeInPct;
   }
   if ($('chkConquest').checked && pr.conquestPct) pctSum += pr.conquestPct;
+  if ($('chkE300TU').checked && pr.e300TradeUpPct) pctSum += pr.e300TradeUpPct;
 
   if (wonSum && !pctSum) {
     $('discountMode').value = 'amount';
@@ -359,7 +363,7 @@ function selectCarIndex(index) {
   const changed = $('car').value !== String(index);
   if (changed) {
     clearColors();
-    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = false;
+    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = $('chkE300TU').checked = false;
   }
   $('car').value = String(index);
   applyCarChange();
@@ -377,7 +381,7 @@ $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 
 ['car','pay','discount','discountAmount','down','months','jcCustomer'].forEach(id => $(id).addEventListener('input', () => {
   if (id === 'car') {
     clearColors();
-    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = false;
+    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = $('chkE300TU').checked = false;
     applyCarChange();
     return;
   }
@@ -392,12 +396,13 @@ $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 
   syncRate(true);
   calc();
 }));
-['chkRetention','chkTradeIn','chkSSpecial','chkConquest'].forEach(id => $(id).addEventListener('change', () => {
+['chkRetention','chkTradeIn','chkSSpecial','chkConquest','chkE300TU'].forEach(id => $(id).addEventListener('change', () => {
   if (id === 'chkConquest' && $('chkConquest').checked) {
-    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = false;
+    $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkE300TU').checked = false;
   } else if (id !== 'chkConquest' && $(id).checked) {
     $('chkConquest').checked = false;
   }
+  $('chkE300TU').disabled = $('chkConquest').checked;
   if (id === 'chkSSpecial' && $('chkSSpecial').checked) {
     $('chkRetention').checked = true;
   }
@@ -443,7 +448,7 @@ loadJSON('promotion.json').then(p => {
   }
 }).catch(() => {});
 
-/* ===== 3차 업그레이드 : 12월 전차종 판매조건 · 금융할인 강조 ===== */
+/* ===== 3차 업그레이드 : 1월 전차종 판매조건 · 금융할인 강조 ===== */
 function pctText(n) {
   return (Math.round(n * 10) / 10).toLocaleString('ko-KR', {maximumFractionDigits:1}) + '%';
 }
@@ -479,13 +484,14 @@ function promoFiltered() {
 }
 function promoExtraChips(pr) {
   const out = [];
-  const add = (text, hot, title) => { if (text) out.push({text, hot:!!hot, title:title || text}); };
+  const add = (text, hot, title, cls) => { if (text) out.push({text, hot:!!hot, title:title || text, cls:cls || ''}); };
   if (pr.zeroInterest) add('무이자 할부 0%', true, pr.zeroInterest);
   if (pr.retentionPct) add('재구매 +' + pr.retentionPct + '%');
   if (pr.tradeInPct) add('트레이드인 +' + pr.tradeInPct + '%');
   if (pr.conquestPct) add('컨퀘스트 +' + pr.conquestPct + '%');
   if (pr.ew) add(pr.ew.length > 20 ? pr.ew.slice(0,20) + '…' : pr.ew, false, pr.ew);
-  if (pr.extra) add(pr.extra.length > 24 ? pr.extra.slice(0,24) + '…' : pr.extra, false, pr.extra);
+  if (pr.e300TradeUpPct) add('1월 신규 · E 300 +' + pr.e300TradeUpPct + '%', false, pr.extra || 'E 300 특별 트레이드인 +' + pr.e300TradeUpPct + '%', 'tu');
+  if (pr.extra && !pr.e300TradeUpPct) add(pr.extra.length > 24 ? pr.extra.slice(0,24) + '…' : pr.extra, false, pr.extra);
   return out;
 }
 function renderPromoToolbar() {
@@ -531,7 +537,7 @@ function promoRowHtml(car) {
     '<span class="promo-net promo-net-mbm">' + manText(total - max.amount) + '</span>' +
     '<span class="promo-net-sub"><span class="mbm-tag">MBM +' + pr.mbmPct + '%</span> · 최대 ' + pctText(max.pct) + '</span>' :
     '<span class="promo-none">—</span><span class="promo-net-sub">MBM 금융 추가 할인 없음</span>';
-  const chips = promoExtraChips(pr).map(c => '<span' + (c.hot ? ' class="hot"' : '') + ' title="' + esc(c.title) + '">' + esc(c.text) + '</span>').join('');
+  const chips = promoExtraChips(pr).map(c => { const cls = [c.hot ? 'hot' : '', c.cls].filter(Boolean).join(' '); return '<span' + (cls ? ' class="' + cls + '"' : '') + ' title="' + esc(c.title) + '">' + esc(c.text) + '</span>'; }).join('');
   return '<tr data-car="' + i + '"><th scope="row"><button type="button" class="promo-link" data-car="' + i + '">' + esc(car.year) + ' ' + esc(car.name) + '</button>' +
     '<small class="promo-class">' + esc(car.spec[0]) + ' · ' + esc(car.spec[1]) + '</small></th>' +
     '<td data-label="정상가"><span class="promo-price">' + car.price.toLocaleString('ko-KR') + '만원</span></td>' +
@@ -553,7 +559,7 @@ function renderPromoFeatured() {
   if (!box) return;
   const list = promoFeaturedKeys.map(key => cars.find(c => c.year + '|' + c.name === key)).filter(Boolean);
   if (!list.length) return;
-  box.innerHTML = promoTableHtml('2026년 12월 대표 모델 구매 혜택',
+  box.innerHTML = promoTableHtml('2027년 1월 대표 모델 구매 혜택',
     '<b>이달 대표 모델 ' + list.length + '종</b> 요약 · 모델을 누르면 견적 계산기로 이동합니다 · 전체 ' +
     promoCars().length + '개 모델은 아래 ‘전차종 펼쳐서 보기’에서 확인하실 수 있습니다', list);
 }
@@ -574,8 +580,8 @@ function renderPromoRows() {
     box.innerHTML = '<p class="muted">조건에 맞는 차종이 없습니다. 검색어를 지우거나 다른 분류를 선택해 주세요.</p>';
     return;
   }
-  box.innerHTML = promoTableHtml('2026년 12월 전 차종 판매조건',
-    '2026년 12월 전 차종 판매조건 · 모델을 누르면 견적 계산기로 이동합니다 · MBM 금융 시 예상가는 일반할부·MBM JC 이용 시 기준이며, MBM 추가 할인이 없는 차종은 ‘—’로 표시했습니다', list);
+  box.innerHTML = promoTableHtml('2027년 1월 전 차종 판매조건',
+    '2027년 1월 전 차종 판매조건 · 모델을 누르면 견적 계산기로 이동합니다 · MBM 금융 시 예상가는 일반할부·MBM JC 이용 시 기준이며, MBM 추가 할인이 없는 차종은 ‘—’로 표시했습니다', list);
 }
 function renderPromoTable() {
   if (!$('promoSummary') || !$('promoFull')) return;

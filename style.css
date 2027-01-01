@@ -17,7 +17,7 @@
 .promo-max small{display:block;color:#aeb5bf;font-size:11px;font-weight:normal}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chips span{display:inline-block;padding:2px 7px;border:1px solid #3c4047;border-radius:999px;background:#1b1d20;font-size:11px;color:#d6dde6;white-space:nowrap}
-.chips span.hot{border-color:#e8e9eb;background:#e8e9eb;color:#111;font-weight:bold}
+.chips span.hot{border-color:#e8e9eb;background:#e8e9eb;color:#111;font-weight:bold}.chips span.tu{border-color:rgba(212,175,55,.7);background:rgba(56,189,248,.12);color:#f3d98b;font-weight:bold}
 .promo-note{margin:10px 0 18px}
 .promo-actions,.contact-actions{display:flex;gap:10px;flex-wrap:wrap}
 .promo-actions{margin-top:4px}
