@@ -24,8 +24,13 @@ const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) =
   .sort((a,b) => (classOrder.includes(a) ? classOrder.indexOf(a) : 100) -
     (classOrder.includes(b) ? classOrder.indexOf(b) : 100) || a.localeCompare(b));
 let cars = [], limit = 12, brand = 'benz', rates = [], localRates = [], publicJC = [], localJC = [], rateMode = 'unset', rateInfo = '';
-let promoModels = {}, autoDiscount = true;
-const promoOf = (car=selectedCar()) => car ? (promoModels[car.year + '|' + car.name] || null) : null;
+let promoModels = {}, autoDiscount = true, promoValidUntil = '', financeValidUntil = '', expiryUiApplied = false;
+// 1월 조건 유효기간(validUntil: 2027-01-31)이 지나면 — 2027-02-01 00:00 KST부터 — 새 조건표가 올 때까지 자동 할인·금융 혜택을 중단한다.
+const seoulDate = () => new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
+const expiredAfter = until => /^\d{4}-\d{2}-\d{2}$/.test(String(until || '')) && seoulDate() > until;
+const promoExpired = () => expiredAfter(promoValidUntil);
+const financeExpired = () => expiredAfter(financeValidUntil);
+const promoOf = (car=selectedCar()) => car && !promoExpired() ? (promoModels[car.year + '|' + car.name] || null) : null;
 function promoSummaryLine(pr, car) {
   if (!pr) return '';
   const parts = [];
@@ -36,7 +41,7 @@ function promoSummaryLine(pr, car) {
   if (pr.cashPct) parts.push('현금 ' + pr.cashPct + '%');
   else if (pr.cashWon) parts.push('현금 ' + (pr.cashWon/10000).toLocaleString('ko-KR') + '만원');
   if (pr.mbmPct) parts.push('MBM 금융 +' + pr.mbmPct + '%');
-  if (pr.zeroInterest) parts.push('무이자 0%');
+  if (pr.zeroInterest) parts.push(pr.sSpecial ? 'K2K 무이자 0%' : '무이자 0%');
   else if (pr.jc) parts.push('JC 저금리');
   if (pr.ew) parts.push('보증연장');
   if (pr.e300TradeUpPct) parts.push('E 300 특별 트레이드인 +' + pr.e300TradeUpPct + '%');
@@ -97,12 +102,34 @@ function changeDiscountMode() {
   calc();
 }
 const loanTerms = {loan:[12,24,36,48,60], 'mbm-jc':[24,36,48,60,72]};
+// MBM JC는 그 차종의 1월 금융표에 있는 개월만 고른다 (일반 JC 24·60 / 무이자 명시 차종 24·36·48·60)
+function jcMonthsFor(car) {
+  if (!car || financeExpired()) return [];
+  const today = seoulDate();
+  return Array.from(new Set([...localRates, ...rates].filter(r => validRate(r) && r.program === 'mbm-jc' &&
+    String(r.year) === car.year && compact(r.model) === compact(car.name) && r.startDate <= today && today <= r.endDate)
+    .map(r => r.months))).sort((a, b) => a - b);
+}
+// MBM JC 0%(무이자) 조건: 일반 JC는 선수 75%·24개월, 무이자 별도 명시 차종은 선수 65%·해당 개월(24·36·48)
+function jcZeroInfo(car) {
+  if (!car || financeExpired()) return null;
+  const today = seoulDate();
+  const rows = [...localRates, ...rates].filter(r => validRate(r) && r.program === 'mbm-jc' && r.annualRate === 0 &&
+    String(r.year) === car.year && compact(r.model) === compact(car.name) && r.startDate <= today && today <= r.endDate);
+  if (!rows.length) return null;
+  return {downPct: Math.min(...rows.map(r => r.minDownPct)),
+    months: Array.from(new Set(rows.map(r => r.months))).sort((a, b) => a - b)};
+}
 function setTerms() {
-  const values = loanTerms[$('pay').value];
+  const pay = $('pay').value;
+  const jc = pay === 'mbm-jc';
+  let values = jc ? jcMonthsFor(selectedCar()) : loanTerms[pay];
+  if (jc && !values.length) values = [24, 36, 48, 60];
   if (!values) return;
   const current = Number($('months').value);
+  const fallback = jc ? (values.includes(24) ? 24 : values[0]) : 60;
   $('months').innerHTML = values.map(n => `<option value="${n}">${n}개월</option>`).join('');
-  $('months').value = String(values.includes(current) ? current : 60);
+  $('months').value = String(values.includes(current) ? current : fallback);
 }
 function validDate(text) {
   if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
@@ -119,7 +146,6 @@ function validRate(r) {
     percent(r.minDownPct) && percent(r.maxDownPct) && r.minDownPct <= r.maxDownPct &&
     percent(r.minDiscountPct) && percent(r.maxDiscountPct) && r.minDiscountPct <= r.maxDiscountPct;
 }
-const seoulDate = () => new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
 function validJC(r) {
   return r && /^20\d{2}$/.test(String(r.year)) && typeof r.model === 'string' &&
     !!r.model.trim() && r.model.length <= 160 && validDate(r.startDate) &&
@@ -127,6 +153,7 @@ function validJC(r) {
 }
 function canUseJC() {
   const c = selectedCar(), today = seoulDate();
+  if (financeExpired()) return false;
   return !!c && [...publicJC,...localJC].some(r => validJC(r) && String(r.year) === c.year &&
     compact(r.model) === compact(c.name) && r.startDate <= today && today <= r.endDate);
 }
@@ -149,15 +176,26 @@ function refreshJC() {
     $('rateHint').textContent = '';
   }
   if (!allowed && jcMenuOption.parentNode) jcMenuOption.remove();
-  $('jcStatus').textContent = allowed ? 'MBM JC 대상 차종입니다. 적용 금리는 기간 및 조건별로 다릅니다.' :
+  $('jcStatus').textContent = financeExpired() ? '1월 금융 조건이 종료되었습니다. 새 조건표 업데이트 전까지 MBM JC 자동 적용이 중단됩니다.' :
+    allowed ? 'MBM JC 대상 차종입니다. 선수금은 최대 75%까지 입력할 수 있으며, 적용 금리는 기간·조건별로 다릅니다.' :
     (publicJC.length || localJC.length) ? '이 연식·모델에는 현재 확인된 MBM JC 조건이 없습니다.' :
     'MBM JC는 확인된 조건표 대상 차량만 선택할 수 있습니다.';
 }
 function currentRate() {
+  if (financeExpired()) return {mode:'unset'};
   const car = selectedCar(), down = number('down',100), discount = discountFor(car)?.percent ?? null;
-  const program = $('pay').value, customer = $('jcCustomer').value;
-  const months = Number($('months').value), today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
+  const program = $('pay').value;
+  let customer = $('jcCustomer').value;
+  const months = Number($('months').value), today = seoulDate();
   if (!car || down === null || discount === null || (program === 'mbm-jc' && !canUseJC())) return {mode:'unset'};
+  if (program === 'mbm-jc') {
+    const pr = promoOf(car);
+    // MY27 S-Class K2K 특별 금리(24개월 0% · 60개월 5.40%)는 K2K(기존 E-Class 이상 보유)를 체크했을 때만 적용한다.
+    if (pr && pr.sSpecial) {
+      if (!$('chkSSpecial').checked) return {mode:'unset'};
+      customer = 'retention';
+    }
+  }
   const match = r => validRate(r) && r.program === program && r.customer === customer &&
     String(r.year) === car.year && compact(r.model) === compact(car.name) && r.months === months &&
     r.startDate <= today && today <= r.endDate && down >= r.minDownPct && down <= r.maxDownPct &&
@@ -193,13 +231,14 @@ function updatePromoUI() {
     return;
   }
   const lines = [];
+  const k2kPrefix = pr.sSpecial ? 'K2K 체크 시 — ' : '';
   if (pr.cashPct) lines.push('기본 현금 할인 ' + pr.cashPct + '%');
   else if (pr.cashWon) lines.push('기본 현금 할인 ' + fmt(pr.cashWon));
   if (pr.mbmPct) lines.push('MBM 금융 추가 할인 +' + pr.mbmPct + '% (일반할부/JC 이용 시)');
-  if (pr.zeroInterest) lines.push(pr.zeroInterest);
+  if (pr.zeroInterest) lines.push(k2kPrefix + pr.zeroInterest);
   if (pr.if60 !== null && pr.if60 !== undefined) lines.push('일반할부(IF 60개월·선수30%) 기준 연 ' + pr.if60 + '%' + (pr.if60Retention ? ' · 리텐션 ' + pr.if60Retention + '%' : ''));
   if (pr.ew) lines.push(pr.ew);
-  if (pr.extra) lines.push(pr.extra);
+  if (pr.extra) lines.push(k2kPrefix + pr.extra);
   if (SHOW_GIFT_PROMO) lines.push('계약 후 7일 이내 입금 시 ' + (isTEVModel(car) ? '골프백 또는 폴딩 체어(2개)' : '보스턴백 또는 캠핑 테이블·피크닉 블랭킷') + ' 증정');
   if (lines.length) {
     box.innerHTML = '<strong>1월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
@@ -225,7 +264,16 @@ function applyAutoDiscount(force = false) {
   if (!autoDiscount && !force) return;
   autoDiscount = true;
   const car = selectedCar(), pr = promoOf(car);
-  if (!car || !pr) return;
+  if (!car) return;
+  if (promoExpired()) {
+    // 1월 조건 종료: 자동 할인을 0%로 되돌린다. (직접 입력한 할인은 건드리지 않는다)
+    $('discountMode').value = 'percent';
+    priorDiscountMode = 'percent';
+    $('discount').value = '0';
+    $('resetAutoDiscount').hidden = true;
+    return;
+  }
+  if (!pr) return;
   const pay = $('pay').value;
   let pctSum = pr.cashPct || 0;
   let wonSum = pr.cashWon || 0;
@@ -257,28 +305,71 @@ function applyAutoDiscount(force = false) {
 function applyZeroInterestDefaults() {
   const pr = promoOf();
   if ($('pay').value !== 'mbm-jc' || !pr) return;
-  if (pr.sSpecial && $('chkSSpecial').checked) {
-    $('jcCustomer').value = 'retention';
-    $('down').value = '65';
-    $('months').value = '24';
+  if (pr.sSpecial) {
+    // MY27 S-Class K2K 특별 금융은 K2K(기존 E-Class 이상 보유) 체크 시에만 선수 65%·24개월 0%로 맞춘다.
+    if ($('chkSSpecial').checked) {
+      $('jcCustomer').value = 'retention';
+      $('down').value = '65';
+      $('months').value = '24';
+    } else {
+      $('jcCustomer').value = 'standard';
+    }
     return;
   }
-  const z = pr.zeroInterest || '';
-  if (z.includes('선수 75%')) {
-    $('down').value = '75';
-    $('months').value = '24';
-  } else if (z.includes('선수 65%')) {
-    $('down').value = '65';
-    $('months').value = '24';
+  const z = jcZeroInfo(selectedCar());
+  // 일반 JC(무이자 별도 명시 없음): 선수 75%·24개월 0% / 무이자 별도 명시 차종: 선수 65%·표시된 개월(24·36·48)
+  if (z) {
+    $('down').value = String(z.downPct);
+    $('months').value = String(z.months.includes(24) ? 24 : z.months[0]);
   }
+}
+
+const JC_MAX_DOWN_PCT = 75;
+function clampDownForJC() {
+  const jc = $('pay').value === 'mbm-jc';
+  $('down').max = jc ? String(JC_MAX_DOWN_PCT) : '100';
+  if (!jc) return;
+  const raw = $('down').value.trim();
+  const value = Number(raw);
+  if (raw !== '' && Number.isFinite(value) && value > JC_MAX_DOWN_PCT) $('down').value = String(JC_MAX_DOWN_PCT);
+}
+
+function applyExpiredUI() {
+  if (!promoExpired()) return;
+  promoModels = {};
+  if (expiryUiApplied) return;
+  expiryUiApplied = true;
+  document.body.classList.add('promo-expired');
+  for (const id of ['promoSummary','promoFull','promoTools']) { const el = $(id); if (el) el.innerHTML = ''; }
+  for (const id of ['monthly-flyer','promoSummary','promoAll']) { const el = $(id); if (el) el.hidden = true; }
+  const note = document.querySelector('.promo-note'); if (note) note.hidden = true;
+  if ($('promoTitle')) $('promoTitle').textContent = '구매 혜택 안내';
+  if ($('promoText')) $('promoText').textContent = '1월 조건이 종료되었으며 새 조건표 업데이트 전입니다. 새 조건표가 준비되는 대로 업데이트해 드리겠습니다. 자세한 조건은 전화·오픈카톡으로 문의해 주세요.';
+  if ($('promoExpired')) $('promoExpired').hidden = false;
+  if ($('estimateExpired')) $('estimateExpired').hidden = false;
+  if ($('estimateIntro')) $('estimateIntro').textContent = '할인·금리 조건에 따른 예상 견적이며 실제 판매 조건이나 금융 승인 결과가 아닙니다. 1월 조건이 종료되어 새 조건표 업데이트 전까지 자동 할인·금리 혜택은 적용되지 않습니다.';
 }
 
 function calc() {
   refreshJC();
   updatePromoUI();
+  clampDownForJC();
+  // 1월 조건 종료 시각(2027-02-01 00:00 KST)을 페이지를 열어 둔 채 넘긴 경우에도 화면을 종료 상태로 바꾼다.
+  if (promoExpired() && !expiryUiApplied) {
+    applyExpiredUI();
+    if (cars.length) {
+      render();
+      if (autoDiscount) applyAutoDiscount(true);
+      syncRate(true);
+    }
+  }
+  if (financeExpired() && rateMode !== 'manual') syncRate(true);
   const car = selectedCar();
   const loan = $('pay').value !== 'cash';
-  $('jcCustomerField').hidden = $('pay').value === 'cash';
+  const pr = promoOf(car);
+  // MY27 S-Class K2K는 K2K 체크박스가 고객 조건을 정하므로 MBM JC일 때는 고객 조건 선택칸을 숨긴다.
+  const k2kControlsCustomer = $('pay').value === 'mbm-jc' && pr && pr.sSpecial;
+  $('jcCustomerField').hidden = $('pay').value === 'cash' || k2kControlsCustomer;
   $('jcCustomerField').style.display = $('jcCustomerField').hidden ? 'none' : '';
   $('loanFields').hidden = !loan;
   if (!car) return;
@@ -298,10 +389,15 @@ function calc() {
   $('net').textContent = fmt(net);
   let details = `<p>정상 차량가 ${fmt(price)}<br>가정 할인율 ${pct(discount.percent)}<br>가정 할인금액 ${fmt(discount.amount)}</p>`;
   if (loan) {
-    $('rateHint').textContent = autoRate() ? (rateMode === 'local' ? '상담용 금리표에서 자동 적용: ' : '공개 금리표에서 자동 적용: ') + rateInfo :
+    $('rateHint').textContent = rateMode === 'manual' ? '직접 입력한 금리로 계산합니다.' :
+      autoRate() ? (rateMode === 'local' ? '상담용 금리표에서 자동 적용: ' : '공개 금리표에서 자동 적용: ') + rateInfo :
       rateMode === 'ambiguous' ? '같은 조건의 금리가 여러 개입니다. 확인한 연 금리를 직접 입력해 주세요.' :
-      rateMode === 'manual' ? '직접 입력한 금리로 계산합니다.' :
-      '선택한 조건에 확인된 금리가 없습니다. 기간별 금리표를 불러오거나 연 금리를 입력해 주세요.';
+      financeExpired() ? '1월 금융 조건이 종료되었습니다. 새 조건표 업데이트 전까지 금리 자동 적용이 중단되며, 연 금리를 직접 입력한 경우에만 계산됩니다.' :
+      ($('pay').value === 'mbm-jc' && pr && pr.sSpecial && !$('chkSSpecial').checked) ?
+        'MY27 S-Class K2K 특별 금리(24개월 0% · 60개월 5.40%)는 K2K — 기존 E-Class 이상 보유 고객 항목을 체크했을 때만 적용됩니다. 일반 재구매 고객에게는 적용되지 않습니다.' :
+      ($('pay').value === 'mbm-jc' && jcZeroInfo(car)) ?
+        '선택한 조건에 확인된 금리가 없습니다. 무이자 조건은 선수금 ' + jcZeroInfo(car).downPct + '%·' + jcZeroInfo(car).months.join('·') + '개월입니다.' :
+      '선택한 조건에 확인된 금리가 없습니다. 선수금·기간·고객 조건을 확인하거나 연 금리를 직접 입력해 주세요.';
     if (rate === null || downPct === null || !Number.isInteger(months) || months <= 0) {
       details += '<p>적용 연 금리: ' + (rate === null ? '미입력 또는 확인 필요' : pct(rate)) + '<br>유효한 금리와 선수금을 입력하면 예상 월 납입금이 표시됩니다.</p>';
     } else {
@@ -361,6 +457,7 @@ function applyCarChange() {
   // 그 구매 방식 기준으로 할인 → 금리 → 견적 순서로 다시 계산한다.
   refreshJC();
   setTerms();
+  clampDownForJC();
   applyZeroInterestDefaults();
   applyAutoDiscount(true);
   syncRate(true);
@@ -372,6 +469,7 @@ function selectCarIndex(index) {
   if (changed) {
     clearColors();
     $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = $('chkE300TU').checked = false;
+    e300TuPrev = null;
   }
   $('car').value = String(index);
   applyCarChange();
@@ -390,23 +488,50 @@ $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 
   if (id === 'car') {
     clearColors();
     $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkConquest').checked = $('chkE300TU').checked = false;
+    e300TuPrev = null;
     applyCarChange();
     return;
   }
   if (id === 'pay') {
     setTerms();
+    clampDownForJC();
     applyZeroInterestDefaults();
     applyAutoDiscount();
   }
+  if (id === 'down') clampDownForJC();
   if (id === 'discount' || id === 'discountAmount') {
     autoDiscount = false;
   }
   syncRate(true);
   calc();
 }));
+// E 300 특별 Trade-up +5%는 재구매 1%·트레이드인 1%와 함께 선택된다.
+// 체크 시 기존 재구매·트레이드인 상태를 기억했다가, 해제하면 그 상태로 되돌린다.
+// Trade-up이 체크된 상태에서 재구매나 트레이드인을 하나라도 끄면 Trade-up도 함께 해제한다.
+let e300TuPrev = null;
+function syncE300TradeUp(id) {
+  const tu = $('chkE300TU');
+  if (id === 'chkE300TU') {
+    if (tu.checked) {
+      e300TuPrev = {retention: $('chkRetention').checked, tradeIn: $('chkTradeIn').checked};
+      $('chkRetention').checked = true;
+      $('chkTradeIn').checked = true;
+    } else if (e300TuPrev) {
+      $('chkRetention').checked = e300TuPrev.retention;
+      $('chkTradeIn').checked = e300TuPrev.tradeIn;
+      e300TuPrev = null;
+    }
+    return;
+  }
+  if (tu.checked && ((id === 'chkRetention' && !$('chkRetention').checked) || (id === 'chkTradeIn' && !$('chkTradeIn').checked))) {
+    tu.checked = false;
+    e300TuPrev = null;
+  }
+}
 ['chkRetention','chkTradeIn','chkSSpecial','chkConquest','chkE300TU'].forEach(id => $(id).addEventListener('change', () => {
   if (id === 'chkConquest' && $('chkConquest').checked) {
     $('chkRetention').checked = $('chkTradeIn').checked = $('chkSSpecial').checked = $('chkE300TU').checked = false;
+    e300TuPrev = null;
   } else if (id !== 'chkConquest' && $(id).checked) {
     $('chkConquest').checked = false;
   }
@@ -414,6 +539,7 @@ $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 
   if (id === 'chkSSpecial' && $('chkSSpecial').checked) {
     $('chkRetention').checked = true;
   }
+  syncE300TradeUp(id);
   applyZeroInterestDefaults();
   applyAutoDiscount();
   syncRate(true);
@@ -436,12 +562,25 @@ $('print').onclick = () => {
 };
 loadJSON('vehicles.json').then(init).catch(() => { $('count').textContent = '차량 데이터를 불러오지 못했습니다. GitHub Pages에서 열어 주세요.'; });
 loadJSON('finance.json').then(f => {
-  rates = f?.status === 'public' && Array.isArray(f.rates) ? f.rates : [];
-  publicJC = f?.status === 'public' && Array.isArray(f.jcEligible) ? f.jcEligible.filter(validJC) : [];
+  financeValidUntil = typeof f?.validUntil === 'string' ? f.validUntil : '';
+  const usable = f?.status === 'public' && !financeExpired();
+  rates = usable && Array.isArray(f.rates) ? f.rates : [];
+  publicJC = usable && Array.isArray(f.jcEligible) ? f.jcEligible.filter(validJC) : [];
   syncRate();
   calc();
 }).catch(() => {});
 loadJSON('promotion.json').then(p => {
+  promoValidUntil = typeof p.validUntil === 'string' ? p.validUntil : '';
+  if (promoExpired()) {
+    applyExpiredUI();
+    if (cars.length) {
+      render();
+      applyAutoDiscount(true);
+      syncRate(true);
+      calc();
+    }
+    return;
+  }
   if (p.month) $('promoTitle').textContent = p.month + ' 구매 혜택';
   if (p.message) $('promoText').textContent = p.message;
   if (p.models && typeof p.models === 'object') {
@@ -493,7 +632,7 @@ function promoFiltered() {
 function promoExtraChips(pr) {
   const out = [];
   const add = (text, hot, title, cls) => { if (text) out.push({text, hot:!!hot, title:title || text, cls:cls || ''}); };
-  if (pr.zeroInterest) add('무이자 할부 0%', true, pr.zeroInterest);
+  if (pr.zeroInterest) add(pr.sSpecial ? 'K2K 무이자 할부 0%' : '무이자 할부 0%', true, pr.zeroInterest);
   if (pr.retentionPct) add('재구매 +' + pr.retentionPct + '%');
   if (pr.tradeInPct) add('트레이드인 +' + pr.tradeInPct + '%');
   if (pr.conquestPct) add('컨퀘스트 +' + pr.conquestPct + '%');

@@ -676,3 +676,11 @@ html{overflow-x:hidden}
 @media print{
   #monthly-flyer{display:none!important}
 }
+
+/* ===== 1월 조건 종료(2027-02-01~) 안내 배너 ===== */
+.expired-banner{margin:12px 0 18px;padding:14px 16px;border:1px solid #d4af37;border-left:4px solid #d4af37;border-radius:3px;background:#1b1d20;color:#eef1f5;font-size:14px;line-height:1.55}
+.expired-banner strong{display:block;margin-bottom:2px;color:#d4af37;font-size:15px}
+@media print{
+  .expired-banner{background:#fff;color:#111;border-color:#777;border-left-color:#111;font-size:12px;padding:8px 10px;margin:8px 0 12px}
+  .expired-banner strong{color:#111;font-size:12.5px}
+}
