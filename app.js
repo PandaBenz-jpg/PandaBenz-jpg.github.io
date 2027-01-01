@@ -203,8 +203,9 @@ function updatePromoUI() {
   checks.hidden = false;
   $('chkRetentionWrap').hidden = !pr.retentionPct;
   $('chkRetentionLabel').textContent = '벤츠 재구매 고객 (Cash Retention +' + pr.retentionPct + '%)';
+  const tradePct = (pr.sSpecial && $('chkSSpecial').checked) ? 3 : pr.tradeInPct;
   $('chkTradeInWrap').hidden = !pr.tradeInPct;
-  $('chkTradeInLabel').textContent = '기존 벤츠 매각 (Trade-in +' + pr.tradeInPct + '%)';
+  $('chkTradeInLabel').textContent = '기존 벤츠 매각 (Trade-in +' + tradePct + '%)';
   $('chkSSpecialWrap').hidden = !pr.sSpecial;
   $('chkConquestWrap').hidden = !pr.conquestPct;
   $('chkConquestLabel').textContent = '타사 프리미엄 보유 (Conquest +' + pr.conquestPct + '% · 재구매와 중복 불가)';
@@ -223,8 +224,12 @@ function applyAutoDiscount(force = false) {
   let wonSum = pr.cashWon || 0;
   if (pay !== 'cash' && pr.mbmPct) pctSum += pr.mbmPct;
   if ($('chkRetention').checked && pr.retentionPct) pctSum += pr.retentionPct;
-  // S-Class K2K(sSpecial)는 저금리 금융 조건만 적용하고 할인 가산은 없다.
-  if ($('chkTradeIn').checked && pr.tradeInPct) pctSum += pr.tradeInPct;
+  if (pr.sSpecial && $('chkSSpecial').checked) {
+    pctSum += 4;
+    if ($('chkTradeIn').checked) pctSum += 3;
+  } else if ($('chkTradeIn').checked && pr.tradeInPct) {
+    pctSum += pr.tradeInPct;
+  }
   if ($('chkConquest').checked && pr.conquestPct) pctSum += pr.conquestPct;
   if ($('chkE300TU').checked && pr.e300TradeUpPct) pctSum += pr.e300TradeUpPct;
 
@@ -245,16 +250,9 @@ function applyAutoDiscount(force = false) {
 function applyZeroInterestDefaults() {
   const pr = promoOf();
   if ($('pay').value !== 'mbm-jc' || !pr) return;
-  // K2K 저금리 금융 조건은 S-Class(sSpecial)에만 있고, 체크했을 때만 적용한다.
-  if (!pr.sSpecial && $('jcCustomer').value === 'retention') $('jcCustomer').value = 'standard';
-  if (pr.sSpecial) {
-    if ($('chkSSpecial').checked) {
-      $('jcCustomer').value = 'retention';
-      $('months').value = '24';
-    } else if ($('jcCustomer').value === 'retention') {
-      $('jcCustomer').value = 'standard';
-      if ($('months').value === '24') $('months').value = '60';
-    }
+  if (pr.sSpecial && $('chkSSpecial').checked) {
+    $('jcCustomer').value = 'retention';
+    $('months').value = '24';
     return;
   }
   const z = pr.zeroInterest || '';
@@ -405,6 +403,9 @@ $('rate').addEventListener('input', () => { rateMode = $('rate').value === '' ? 
     $('chkConquest').checked = false;
   }
   $('chkE300TU').disabled = $('chkConquest').checked;
+  if (id === 'chkSSpecial' && $('chkSSpecial').checked) {
+    $('chkRetention').checked = true;
+  }
   applyZeroInterestDefaults();
   applyAutoDiscount();
   syncRate(true);
@@ -490,8 +491,7 @@ function promoExtraChips(pr) {
   if (pr.conquestPct) add('컨퀘스트 +' + pr.conquestPct + '%');
   if (pr.ew) add(pr.ew.length > 20 ? pr.ew.slice(0,20) + '…' : pr.ew, false, pr.ew);
   if (pr.e300TradeUpPct) add('1월 신규 · E 300 +' + pr.e300TradeUpPct + '%', false, pr.extra || 'E 300 특별 트레이드인 +' + pr.e300TradeUpPct + '%', 'tu');
-  if (pr.sSpecial && pr.extra) add('K2K 특별 저금리', false, pr.extra, 'tu');
-  if (pr.extra && !pr.e300TradeUpPct && !pr.sSpecial) add(pr.extra.length > 24 ? pr.extra.slice(0,24) + '…' : pr.extra, false, pr.extra);
+  if (pr.extra && !pr.e300TradeUpPct) add(pr.extra.length > 24 ? pr.extra.slice(0,24) + '…' : pr.extra, false, pr.extra);
   return out;
 }
 function renderPromoToolbar() {
