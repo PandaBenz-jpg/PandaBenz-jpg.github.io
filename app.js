@@ -13,6 +13,8 @@ const classOf = car => {
   return name.match(/^[A-Z]+(?=\s|[-\d]|$)/i)?.[0].toUpperCase() || '기타';
 };
 const classLabel = code => /^[ACESGV]$/.test(code) ? code + ' 클래스' : code;
+// "나만의 예상 견적" 초기 기본 선택 차종 (목록에 없으면 첫 번째 차종으로 대체)
+const DEFAULT_CAR = {year:'2027', name:'E 200 Exclusive'};
 const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) === brand).map(classOf)))
   .sort((a,b) => (classOrder.includes(a) ? classOrder.indexOf(a) : 100) -
     (classOrder.includes(b) ? classOrder.indexOf(b) : 100) || a.localeCompare(b));
@@ -319,11 +321,11 @@ function init(data) {
   updateClasses();
   $('car').innerHTML = cars.map((c,i) => `<option value="${i}">${esc(c.year)} ${esc(c.name)}</option>`).join('');
   $('bookCar').innerHTML = '<option value="">선택 안 함</option>' + cars.map((c,i) => `<option value="${i}">${esc(c.year)} ${esc(c.name)}</option>`).join('');
+  const defaultIndex = cars.findIndex(c => String(c.year) === DEFAULT_CAR.year && c.name === DEFAULT_CAR.name);
+  $('car').value = String(defaultIndex >= 0 ? defaultIndex : 0);
   render();
   renderPromoTable();
-  applyAutoDiscount(true);
-  syncRate();
-  calc();
+  applyCarChange();
 }
 $('brandFilters').onclick = e => {
   const button = e.target.closest('button[data-brand]');
