@@ -15,6 +15,11 @@ const classOf = car => {
 const classLabel = code => /^[ACESGV]$/.test(code) ? code + ' 클래스' : code;
 // "나만의 예상 견적" 초기 기본 선택 차종 (목록에 없으면 첫 번째 차종으로 대체)
 const DEFAULT_CAR = {year:'2027', name:'E 200 Exclusive'};
+// 7일 이내 입금 사은품(골프백·폴딩 체어·보스턴백·캠핑 세트) 표시 스위치.
+// 2027-01-01 화면 숨김 — 다시 보이게 하려면 이 값만 true로 바꾸면 배너와 견적 안내 문구가 함께 돌아온다.
+// (사진 gift-*.jpg 와 style.css의 .gift-* 스타일은 그대로 보관)
+const SHOW_GIFT_PROMO = false;
+document.querySelectorAll('[data-gift-promo]').forEach(el => { el.hidden = !SHOW_GIFT_PROMO; });
 const orderedClasses = brand => Array.from(new Set(cars.filter(c => brandOf(c) === brand).map(classOf)))
   .sort((a,b) => (classOrder.includes(a) ? classOrder.indexOf(a) : 100) -
     (classOrder.includes(b) ? classOrder.indexOf(b) : 100) || a.localeCompare(b));
@@ -150,7 +155,7 @@ function refreshJC() {
 }
 function currentRate() {
   const car = selectedCar(), down = number('down',100), discount = discountFor(car)?.percent ?? null;
-  const program = $('pay').value, customer = program === 'mbm-jc' ? $('jcCustomer').value : 'standard';
+  const program = $('pay').value, customer = $('jcCustomer').value;
   const months = Number($('months').value), today = new Date().toLocaleDateString('sv-SE', {timeZone:'Asia/Seoul'});
   if (!car || down === null || discount === null || (program === 'mbm-jc' && !canUseJC())) return {mode:'unset'};
   const match = r => validRate(r) && r.program === program && r.customer === customer &&
@@ -192,10 +197,10 @@ function updatePromoUI() {
   else if (pr.cashWon) lines.push('기본 현금 할인 ' + fmt(pr.cashWon));
   if (pr.mbmPct) lines.push('MBM 금융 추가 할인 +' + pr.mbmPct + '% (일반할부/JC 이용 시)');
   if (pr.zeroInterest) lines.push(pr.zeroInterest);
-  if (pr.if60 !== null && pr.if60 !== undefined) lines.push('일반할부(IF 60개월·선수30%) 기준 연 ' + pr.if60 + '%');
+  if (pr.if60 !== null && pr.if60 !== undefined) lines.push('일반할부(IF 60개월·선수30%) 기준 연 ' + pr.if60 + '%' + (pr.if60Retention ? ' · 리텐션 ' + pr.if60Retention + '%' : ''));
   if (pr.ew) lines.push(pr.ew);
   if (pr.extra) lines.push(pr.extra);
-  lines.push('계약 후 7일 이내 입금 시 ' + (isTEVModel(car) ? '골프백 또는 폴딩 체어(2개)' : '보스턴백 또는 캠핑 테이블·피크닉 블랭킷') + ' 증정');
+  if (SHOW_GIFT_PROMO) lines.push('계약 후 7일 이내 입금 시 ' + (isTEVModel(car) ? '골프백 또는 폴딩 체어(2개)' : '보스턴백 또는 캠핑 테이블·피크닉 블랭킷') + ' 증정');
   if (lines.length) {
     box.innerHTML = '<strong>1월 프로모션 안내</strong>' + lines.map(l => '• ' + esc(l)).join('<br>');
     box.hidden = false;
@@ -254,6 +259,7 @@ function applyZeroInterestDefaults() {
   if ($('pay').value !== 'mbm-jc' || !pr) return;
   if (pr.sSpecial && $('chkSSpecial').checked) {
     $('jcCustomer').value = 'retention';
+    $('down').value = '65';
     $('months').value = '24';
     return;
   }
@@ -272,7 +278,7 @@ function calc() {
   updatePromoUI();
   const car = selectedCar();
   const loan = $('pay').value !== 'cash';
-  $('jcCustomerField').hidden = $('pay').value !== 'mbm-jc';
+  $('jcCustomerField').hidden = $('pay').value === 'cash';
   $('jcCustomerField').style.display = $('jcCustomerField').hidden ? 'none' : '';
   $('loanFields').hidden = !loan;
   if (!car) return;
@@ -604,6 +610,22 @@ $('promoFull').addEventListener('click', e => {
   if (!row) return;
   selectCarIndex(Number(row.dataset.car));
 });
+
+/* ===== 7차 : 2027.01 프로모션 하이라이트 미니 전단지 ===== */
+// 카드를 누르면 "연식|차종명"으로 견적 계산기의 차종을 선택하고 견적 섹션으로 이동한다.
+function selectQuoteByKey(key) {
+  const parts = String(key).split('|');
+  const year = parts.shift(), name = parts.join('|');
+  const index = cars.findIndex(c => String(c.year) === year && c.name === name);
+  if (index >= 0) selectCarIndex(index);
+  return index >= 0;
+}
+if ($('monthly-flyer')) {
+  $('monthly-flyer').addEventListener('click', e => {
+    const btn = e.target.closest('[data-quote-car]');
+    if (btn) selectQuoteByKey(btn.dataset.quoteCar);
+  });
+}
 
 /* ===== 방문 예약 : 네이버 예약 중심 개편 ===== */
 const BOOKING_TEL = '01071305788';

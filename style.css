@@ -575,3 +575,101 @@ html{overflow-x:hidden}
   .vin-sample small{font-size:10px}
   .vin-part strong{font-size:16px}
 }
+
+/* ===== 7차 업그레이드 : 2027.01 프로모션 하이라이트 미니 전단지 · 사은품 배너 숨김 ===== */
+/* 7일 이내 입금 사은품 배너는 2027-01-01부터 숨김 — 되살리려면 app.js의 SHOW_GIFT_PROMO를 true로 */
+.gift-banner[hidden]{display:none!important}
+
+#monthly-flyer{padding:36px 0 42px}
+.flyer-sheet{position:relative;isolation:isolate;padding:22px 22px 18px;border:1px solid rgba(212,175,55,.6);border-radius:10px;background:linear-gradient(135deg,rgba(212,175,55,.16),rgba(255,77,79,.1) 42%,rgba(56,189,248,.07) 74%,rgba(20,21,25,.1) 100%),#141519;box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.03)}
+.flyer-sheet::before{content:"";position:absolute;inset:7px;border:1px dashed rgba(212,175,55,.22);border-radius:6px;pointer-events:none;z-index:0}
+.flyer-sheet>*{position:relative;z-index:1}
+.flyer-head{margin:0 0 14px}
+#monthly-flyer .eyebrow{display:block;margin:0 0 5px;font-size:10.5px;letter-spacing:2.2px;color:var(--gold-l)}
+#monthly-flyer h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 7px;padding:0;font-size:clamp(27px,4.6vw,40px);line-height:1.12;letter-spacing:-1px}
+#monthly-flyer h2::after{display:none}
+.flyer-date{color:var(--red);text-shadow:0 0 24px rgba(255,77,79,.4);font-variant-numeric:tabular-nums}
+.flyer-hot{color:var(--gold-l);letter-spacing:.6px}
+.flyer-sub{margin:0;font-size:12.5px;line-height:1.55;color:#c6ccd4;word-break:keep-all}
+
+/* 메인 강조 카드 : E 300 특별 트레이드인 +5% */
+.flyer-hero{display:block;width:100%;margin:0;padding:15px 18px 14px;border:1px solid rgba(255,77,79,.6);border-radius:8px;background:linear-gradient(115deg,rgba(255,77,79,.24),rgba(212,175,55,.1) 52%,rgba(20,21,25,.05) 100%),#18191d;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.03);transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.flyer-hero:hover,.flyer-hero:focus-visible{border-color:var(--red);transform:translateY(-1px);box-shadow:0 16px 32px rgba(0,0,0,.46),0 0 0 1px rgba(255,77,79,.35)}
+.flyer-hero:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
+.flyer-hero-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.flyer-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:bold;letter-spacing:.2px;line-height:1.45;white-space:nowrap}
+.flyer-badge.red{background:linear-gradient(135deg,#ff6b6b,#e0262a);color:#fff;box-shadow:0 4px 14px rgba(255,77,79,.38)}
+.flyer-hero-arrow{font-size:12px;font-weight:bold;color:var(--gold-l);white-space:nowrap}
+.flyer-hero-model{display:block;font-size:14px;font-weight:bold;letter-spacing:.3px;color:#e8e9eb;line-height:1.4}
+.flyer-hero-title{display:block;margin:1px 0 8px;font-size:clamp(17px,2.6vw,21px);font-weight:bold;letter-spacing:-.4px;line-height:1.25;color:#fff}
+.flyer-hero-title b{font-size:clamp(32px,5vw,46px);font-weight:bold;color:var(--red);text-shadow:0 0 26px rgba(255,77,79,.42);letter-spacing:-1.5px;line-height:1;vertical-align:-4px;margin-left:2px;font-variant-numeric:tabular-nums}
+.flyer-hero-desc{display:block;font-size:13px;line-height:1.55;color:#e6ebf1;word-break:keep-all}
+.flyer-hero-note{display:block;margin-top:6px;font-size:12px;line-height:1.5;font-weight:bold;color:var(--gold-l);word-break:keep-all}
+.flyer-hero-note b{color:var(--red-l)}
+
+/* 카드 3장 */
+.flyer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.flyer-card{min-width:0;padding:12px 12px 11px;border:1px solid #33373d;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012)),#17191d}
+.flyer-card h3{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:0 0 9px;font-size:14px;line-height:1.35;letter-spacing:-.2px;color:#fff}
+.flyer-chip{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:bold;line-height:1.5;letter-spacing:.2px;white-space:nowrap}
+.flyer-chip.ice{border:1px solid rgba(56,189,248,.7);background:rgba(56,189,248,.14);color:var(--ice-l)}
+.flyer-chip.gold{border:1px solid rgba(212,175,55,.65);background:rgba(212,175,55,.12);color:var(--gold-l)}
+.flyer-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.flyer-item{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;width:100%;margin:0;padding:7px 9px;border:1px solid #34383e;border-radius:6px;background:#111215;color:#f4f4f4;font:inherit;text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.flyer-item:hover,.flyer-item:focus-visible{border-color:rgba(212,175,55,.75);background:#1b1d22}
+.flyer-item:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
+.flyer-item-col{display:block}
+.flyer-item-line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.flyer-item-name{min-width:0;font-size:12px;font-weight:bold;line-height:1.35;letter-spacing:-.1px;overflow-wrap:anywhere}
+.flyer-item-pct{flex:none;display:inline-flex;align-items:baseline;gap:3px;font-size:19px;font-weight:bold;line-height:1;color:var(--red);text-shadow:0 0 16px rgba(255,77,79,.3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.flyer-old{font-size:11px;font-weight:normal;color:#9aa1aa;text-decoration:line-through;text-decoration-color:rgba(255,77,79,.85);margin-right:1px}
+.flyer-item-tag{flex:none;display:inline-block;padding:1px 7px;border:1px solid rgba(56,189,248,.6);border-radius:999px;background:rgba(56,189,248,.12);font-size:10.5px;font-weight:bold;line-height:1.55;color:var(--ice-l);white-space:nowrap}
+.flyer-item-tag.ice{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.78)}
+.flyer-item-sub{display:block;margin-top:4px;font-size:11px;line-height:1.5;color:#b9c0c9;word-break:keep-all}
+
+/* 하단 링크 */
+.flyer-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;margin-top:13px}
+.flyer-footnote{margin:0;font-size:11px;line-height:1.5;color:#8f959d;word-break:keep-all}
+.flyer-links{display:flex;flex-wrap:wrap;gap:8px}
+.flyer-more,.flyer-kakao{display:inline-flex;align-items:center;padding:7px 13px;border-radius:999px;font-size:12px;font-weight:bold;line-height:1.3;white-space:nowrap;transition:border-color .16s ease,color .16s ease,background .16s ease}
+.flyer-more{border:1px solid rgba(212,175,55,.55);background:rgba(212,175,55,.08);color:var(--gold-l)}
+.flyer-more:hover,.flyer-more:focus-visible{border-color:var(--gold-l);color:#fff}
+.flyer-kakao{border:1px solid #4a4e55;color:#d6dde6}
+.flyer-kakao:hover,.flyer-kakao:focus-visible{border-color:var(--gold-l);color:#fff}
+
+@media(max-width:900px){
+  .flyer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flyer-card-wide{grid-column:1/-1}
+}
+@media(max-width:760px){
+  #monthly-flyer{padding:26px 0 34px}
+  .flyer-sheet{padding:16px 14px 14px}
+  .flyer-sheet::before{inset:5px}
+  .flyer-head{margin-bottom:11px}
+  #monthly-flyer h2{font-size:clamp(25px,7.4vw,32px);gap:1px 8px}
+  .flyer-sub{font-size:11.5px;line-height:1.5}
+  .flyer-hero{padding:13px 14px 12px}
+  .flyer-hero-model{font-size:13px}
+  .flyer-hero-title b{font-size:34px}
+  .flyer-hero-desc{font-size:12px;line-height:1.5}
+  .flyer-hero-note{font-size:11px}
+  .flyer-grid{gap:8px;margin-top:8px}
+  .flyer-card{padding:10px 9px 9px}
+  .flyer-card h3{font-size:12.5px;gap:4px 5px;margin-bottom:7px}
+  .flyer-item{padding:6px 7px;gap:3px 5px}
+  .flyer-item-name{font-size:11px}
+  .flyer-item-pct{font-size:17px}
+  .flyer-item-tag{font-size:9.5px;padding:1px 6px}
+  .flyer-item-sub{font-size:10px;line-height:1.45}
+  .flyer-foot{margin-top:11px;gap:7px 10px}
+  .flyer-footnote{font-size:10px}
+  .flyer-more,.flyer-kakao{padding:6px 11px;font-size:11px}
+}
+@media(max-width:380px){
+  .flyer-item-name{font-size:10.5px}
+  .flyer-item-pct{font-size:16px}
+  .flyer-hero-title b{font-size:31px}
+}
+@media print{
+  #monthly-flyer{display:none!important}
+}
